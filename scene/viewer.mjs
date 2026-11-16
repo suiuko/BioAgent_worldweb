@@ -25,7 +25,7 @@ const equipmentPurpose={
   pipette_tip_01:['Pipette tip for liquid handling','用于移液操作的枪头'],
   waterbath_01:['Heats tubes in a water bath','用于水浴加热试管'],
   tip_box_01:['Stores pipette tips','用于存放移液枪头'],
-  waste_container:['Collects discarded pipette tips','用于收集废弃枪头'],
+  waste_container:['Collects discarded pipette tips; the hinged lid rests open on the table','收集废弃枪头，翻盖打开并由台面承托'],
   capper_01:['Caps and uncaps reagent tubes','用于旋紧和旋开试管盖']
 };
 function nameLabel(spec,lang=language){return spec.id==='pipette_tip_01'?(lang==='zh'?'移液枪头':'Pipette tip'):spec.name[lang];}
@@ -55,6 +55,7 @@ function renderLoadStatus(){
 function evidenceLabel(spec){
   if(spec.dimensions_evidence==='user-confirmed STL scale')return text('User-confirmed STL units and scale','用户确认的 STL 单位与尺度');
   if(spec.dimensions_evidence==='preview geometry bounds')return text('Display geometry bounds','显示几何的包围尺寸');
+  if(spec.dimensions_evidence==='scan-fitted closed-box envelope')return text('Scan-fitted closed-box envelope','根据扫描配准的闭盖外形尺寸');
   return spec.dimensions_evidence||text('Not provided','未提供');
 }
 function dimensionsLabel(spec){return spec.dimensions_source_xyz_m.map(v=>Number(v.toFixed(6))).join(' × ')+' m';}
@@ -98,6 +99,7 @@ function renderDetails(){
   const provenance={
     'User STL, unchanged metric geometry':['Original user-supplied STL','用户提供的原始 STL'],
     'Registered display geometry from the frozen simulation USD':['Simulation display geometry','仿真场景显示几何'],
+    'Registered white polypropylene model, open lid':['Registered white polypropylene model, open lid','配准的白色聚丙烯模型，开盖状态'],
     'Supplied CAD / existing shape hypothesis':['Supplied CAD / existing shape hypothesis','提供的 CAD / 已有形状假设']
   };
   $('asset-provenance').textContent=provenance[spec.provenance]?.[language==='zh'?1:0]||spec.provenance;
@@ -224,7 +226,7 @@ async function loadResource(label,type,path,parent,record){
 async function safeLoad(...args){try{await loadResource(...args);}catch(error){state.errors.push(args[2]);console.error(`Unable to load ${args[2]}`,error);}}
 async function initialize(){
   try{
-    state.manifestUrl=new URL('./data/scene.json',import.meta.url);
+    state.manifestUrl=new URL('./data/scene-20261116.json',import.meta.url);
     const response=await fetch(state.manifestUrl);if(!response.ok)throw new Error(`scene.json: HTTP ${response.status}`);
     const scene=await response.json();state.scene=scene;
     if(scene.units!=='meter'||scene.up_axis!=='Y')throw new Error('This viewer requires a meter / Y-up bundle.');

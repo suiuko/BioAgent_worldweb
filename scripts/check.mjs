@@ -19,6 +19,7 @@ execFileSync(process.execPath, ['--check', 'app.js']);
 execFileSync(process.execPath, ['--check', 'scene/viewer.mjs']);
 execFileSync(process.execPath, ['--check', 'scene/math.mjs']);
 execFileSync(process.execPath, ['scripts/check-scene.mjs'], {stdio:'inherit'});
+execFileSync(process.execPath, ['scripts/check-research.mjs'], {stdio:'inherit'});
 const sceneHtml = readFileSync('scene/index.html', 'utf8');
 const sceneIds = [...sceneHtml.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
 if (new Set(sceneIds).size !== sceneIds.length) errors.push('Duplicate scene HTML IDs');

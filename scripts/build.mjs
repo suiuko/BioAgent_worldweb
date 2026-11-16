@@ -12,7 +12,7 @@ for (const item of ['index.html', 'styles.css', 'app.js', 'assets', 'scene']) cp
 // Version the embedded document as well as its scripts and styles: an iframe
 // navigation can otherwise retain an older scene/index.html after a release.
 const viewerVersion = createHash('sha256');
-for (const file of ['scene/index.html', 'scene/scene.css', 'scene/viewer.mjs', 'scene/math.mjs', 'scene/data/scene.json', 'styles.css']) viewerVersion.update(readFileSync(file));
+for (const file of ['scene/index.html', 'scene/scene.css', 'scene/viewer.mjs', 'scene/math.mjs', 'scene/data/scene-20261116.json', 'styles.css']) viewerVersion.update(readFileSync(file));
 writeFileSync('dist/app.js', readFileSync('dist/app.js', 'utf8').replace('__LAB_VIEWER_VERSION__', viewerVersion.digest('hex').slice(0, 12)));
 // New releases must not reuse a browser's cached stylesheet or application script.
 let html = readFileSync('dist/index.html', 'utf8');

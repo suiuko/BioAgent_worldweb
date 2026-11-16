@@ -10,19 +10,19 @@ const labMount = document.querySelector('#lab-frame-mount');
 const labFullscreen = document.querySelector('#lab-fullscreen');
 let labFrame = null;
 let backbone = 0;
-// Manuscript Table 1: successes out of 20, ordered as π0.5, Diffusion Policy, LingBot-VA.
+// Manuscript revision 2026-11-16, Table 1: successes out of 20, ordered as π0.5, Diffusion Policy, LingBot-VA.
 const skills = [
-  { en:'Open the six-well plate', zh:'打开六孔板', counts:[[16,15],[11,9],[16,16]] },
-  { en:'Grasp a centrifuge tube', zh:'抓取离心管', counts:[[14,13],[12,11],[18,16]] },
-  { en:'Heat the centrifuge tube in a water bath', zh:'在水浴中加热离心管', counts:[[13,10],[8,6],[14,13]] },
-  { en:'Retrieve the medium-containing tube from the water bath', zh:'从水浴中取出培养基试管', counts:[[18,18],[10,10],[17,16]] },
-  { en:'Return the centrifuge tube to the rack', zh:'将离心管放回试管架', counts:[[16,16],[9,8],[15,15]] },
-  { en:'Uncap the medium-containing tube', zh:'打开培养基试管盖', counts:[[12,9],[6,3],[13,11]] },
-  { en:'Aspirate fresh medium', zh:'吸取新鲜培养基', counts:[[17,16],[9,7],[16,15]] },
-  { en:'Dispense fresh medium into the six-well plate', zh:'将新鲜培养基分装至六孔板', counts:[[19,19],[10,11],[18,18]] },
-  { en:'Recap the centrifuge tube', zh:'重新盖上离心管盖', counts:[[13,11],[7,4],[15,12]] },
-  { en:'Regrasp the six-well plate lid', zh:'重新抓取六孔板盖', counts:[[19,16],[13,13],[20,20]] },
-  { en:'Replace the six-well plate lid', zh:'放回六孔板盖', counts:[[10,7],[4,2],[12,11]] }
+  {"en":"Pick up the six-well plate lid","zh":"拿起六孔板盖","counts":[[19,18],[14,12],[17,17]]},
+  {"en":"Pick up the centrifuge tube from the rack","zh":"从试管架拿起离心管","counts":[[18,16],[13,11],[17,15]]},
+  {"en":"Place the centrifuge tube in the water bath","zh":"将离心管放入水浴锅","counts":[[15,14],[10,8],[14,14]]},
+  {"en":"Retrieve the centrifuge tube from the water bath","zh":"从水浴锅取出离心管","counts":[[18,17],[10,9],[16,13]]},
+  {"en":"Return the centrifuge tube to the rack","zh":"将离心管放回试管架","counts":[[16,16],[9,8],[17,15]]},
+  {"en":"Uncap the centrifuge tube","zh":"打开离心管盖","counts":[[15,14],[9,7],[14,12]]},
+  {"en":"Aspirate liquid from the centrifuge tube","zh":"从离心管吸取液体","counts":[[20,20],[16,16],[20,19]]},
+  {"en":"Dispense liquid into the six-well plate","zh":"向六孔板分装液体","counts":[[19,16],[9,8],[17,16]]},
+  {"en":"Recap the centrifuge tube","zh":"重新盖上离心管盖","counts":[[12,11],[6,4],[13,10]]},
+  {"en":"Grasp the plate lid from the table","zh":"从桌面抓取板盖","counts":[[19,17],[12,11],[17,16]]},
+  {"en":"Place the lid on the six-well plate","zh":"将板盖放回六孔板","counts":[[9,7],[3,3],[10,9]]}
 ];
 function renderSkills() {
   const rows = skills.map((skill, index) => {
