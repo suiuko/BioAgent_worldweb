@@ -25,7 +25,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a href="#" class="brand" aria-label="BioAgent-world home"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 32 10v16l-14 8L4 26V10Z"/><path d="m4 10 14 8 14-8M18 18v16M11 6l14 8v8l-14 8"/></svg><span>BioAgent<span class="brand-light">-world</span></span></a>
-    <nav class="desktop-nav" aria-label="Main navigation"><a href="#demos" data-en="Videos" data-zh="演示视频">Videos</a><a href="#assets" data-en="Equipment" data-zh="设备库">Equipment</a><a href="#method" data-en="Method" data-zh="研究方法">Method</a><a href="#results" data-en="Results" data-zh="实验结果">Results</a></nav>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#demos" data-en="Videos" data-zh="演示视频">Videos</a><a href="#assets" data-en="Models" data-zh="模型库">Models</a><a href="#method" data-en="Method" data-zh="研究方法">Method</a><a href="#results" data-en="Results" data-zh="实验结果">Results</a></nav>
     <div class="header-actions"><button id="language-toggle" class="language-button" aria-label="Switch to Chinese">中文</button><a class="code-link" href="https://github.com/suiuko/BioagentNav" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg><span data-en="Code" data-zh="代码">Code</span><span aria-hidden="true">↗</span></a></div>
   </header>
 
@@ -64,55 +64,46 @@
         <article class="recording-card"><div class="recording-label"><span class="environment-pill simulation-pill" data-en="SIMULATION" data-zh="仿真视频">SIMULATION</span><span>03:06 · 1080p</span></div><div class="recording-frame"><video id="simulation-video" controls playsinline preload="none" poster="assets/simulation-poster-20261116.jpg" aria-label="Full simulation demonstration: water-bath laboratory workflow"><source src="assets/waterbath-simulation-20261116.mp4" type="video/mp4"><a href="assets/waterbath-simulation-20261116.mp4">Download simulation video</a></video></div><h3 data-en="Laboratory experiments in simulation" data-zh="仿真环境中的实验流程">Laboratory experiments in simulation</h3><p data-en="A multi-stage workflow combining tube transport, water-bath handling, plate manipulation, and pipetting in the digital twin." data-zh="展示数字孪生中跨工作站的试管搬运、水浴操作、板盖操作与移液流程。">A multi-stage workflow combining tube transport, water-bath handling, plate manipulation, and pipetting in the digital twin.</p><a class="text-link media-download" href="https://youtu.be/82E842sck00?si=3pCu9iZsgUIFzCQd" target="_blank" rel="noopener noreferrer"><span data-en="Watch the simulation on YouTube" data-zh="在 YouTube 观看仿真实验视频">Watch the simulation on YouTube</span> ↗</a></article>
         <article class="recording-card"><div class="recording-label"><span class="environment-pill real-pill" data-en="REAL ROBOT" data-zh="真机视频">REAL ROBOT</span><span>04:36 · 1080p</span></div><div class="recording-frame"><video id="real-video" controls playsinline preload="none" poster="assets/task-poster.jpg" aria-label="Full real-robot demonstration at the laboratory workstations"><source src="assets/task-real.mp4" type="video/mp4"><a href="assets/task-real.mp4">Download real-robot video</a></video></div><h3 data-en="Real-robot experiments" data-zh="真机实验">Real-robot experiments</h3><p data-en="Real-robot execution tests skill transfer and identifies discrepancies for further refinement." data-zh="在真机上检验技能迁移效果，识别需要进一步修正的偏差。">Real-robot execution tests skill transfer and identifies discrepancies for further refinement.</p><a class="text-link media-download" href="https://youtu.be/yKlRd5qoURc?si=rSRNAS_Yiw4aurgC" target="_blank" rel="noopener noreferrer"><span data-en="Watch the real robot on YouTube" data-zh="在 YouTube 观看真机实验视频">Watch the real robot on YouTube</span> ↗</a></article>
       </div>
-      <section id="assets" class="equipment-study" aria-labelledby="equipment-title">
-        <div class="equipment-top">
-          <div>
-            <span class="section-kicker" data-en="EQUIPMENT LIBRARY" data-zh="设备资源库">EQUIPMENT LIBRARY</span>
-            <h2 id="equipment-title" data-en="The same equipment, two views." data-zh="同一件设备，两种视角。">The same equipment, two views.</h2>
-          </div>
-          <div class="collection-switch">
-            <button type="button" id="show-study" aria-pressed="true" aria-controls="study-evidence" data-en="In the study · 4" data-zh="论文实验 · 4">In the study · 4</button>
-            <button type="button" id="show-concepts" aria-pressed="false" aria-controls="concept-assets" data-en="Synthetic · 12" data-zh="合成示意 · 12">Synthetic · 12</button>
-          </div>
-        </div>
-        <div id="study-evidence">
-          <p class="equipment-description" data-en="Select an object to compare the real robot and its digital twin, then locate it in the interactive lab." data-zh="选择设备，对照真机与仿真画面，再到交互实验室中查看对应物体。">Select an object to compare the real robot and its digital twin, then locate it in the interactive lab.</p>
-          <div id="study-choices" class="equipment-choices"></div>
-          <div class="evidence-pair">
-            <figure>
-              <figcaption><strong data-en="Real robot" data-zh="真机实拍">Real robot</strong><a href="assets/paper-real-executions-20261116.webp" target="_blank" rel="noopener" data-en="Figure 4 ↗" data-zh="原图 4 ↗">Figure 4 ↗</a></figcaption>
-              <svg id="physical-view" role="img" preserveAspectRatio="xMidYMid slice"><image width="3490" height="1753" href="assets/paper-real-executions-20261116.webp"/></svg>
-            </figure>
-            <figure>
-              <figcaption><strong data-en="Simulation" data-zh="仿真场景">Simulation</strong><a href="assets/paper-simulation-executions-20261116.webp" target="_blank" rel="noopener" data-en="Figure 3 ↗" data-zh="原图 3 ↗">Figure 3 ↗</a></figcaption>
-              <svg id="simulation-view" role="img" preserveAspectRatio="xMidYMid slice"><image width="2916" height="1618" href="assets/paper-simulation-executions-20261116.webp"/></svg>
-            </figure>
-          </div>
-          <div class="evidence-detail">
-            <div aria-live="polite"><h3 id="study-name"></h3><p id="study-info"></p></div>
-            <button type="button" id="locate-object" data-en="Locate in 3D lab ↓" data-zh="在 3D 实验室中定位 ↓">Locate in 3D lab ↓</button>
-          </div>
-          <p class="comparison-note" data-en="Panels show the same object in separate recordings. They are not time-synchronized. Real-robot trials evaluate skills and do not establish measured material properties." data-zh="两图按设备配对，来自不同记录，时间未同步。真机实验评估的是技能表现，模型材质和动力学参数未经实测。">Panels show the same object in separate recordings. They are not time-synchronized. Real-robot trials evaluate skills and do not establish measured material properties.</p>
-        </div>
-        <div id="concept-assets" hidden>
-          <p class="equipment-description" data-en="These 12 additional models illustrate possible workstation layouts. Their dimensions and collision boxes are estimates. They were excluded from the reported experiments." data-zh="以下 12 个补充模型用于展示工位布局，尺寸和碰撞盒均为估计值，未纳入论文实验。">These 12 additional models illustrate possible workstation layouts. Their dimensions and collision boxes are estimates. They were excluded from the reported experiments.</p>
-          <p id="concept-status" role="status"></p>
-          <div id="concept-interface" hidden>
-            <div id="concept-picker"></div>
-            <div class="concept-inspector">
-              <canvas id="model-canvas" tabindex="0"></canvas>
-              <div class="concept-meta"><div aria-live="polite"><h3 id="concept-name"></h3><p id="concept-stats"></p></div>
-                <div class="model-tools"><button type="button" id="model-boxes" aria-pressed="false" data-en="Collision boxes" data-zh="碰撞盒">Collision boxes</button><button type="button" id="model-reset" data-en="Reset view" data-zh="复位">Reset view</button></div>
-              </div>
-              <p class="comparison-note" data-en="Drag or use arrow keys to rotate. Each preview is scaled to fit." data-zh="拖动或按方向键旋转。每件模型独立缩放以适应预览窗口。">Drag or use arrow keys to rotate. Each preview is scaled to fit.</p>
-            </div>
-          </div>
-        </div>
-      </section>
       <button id="lab-open" class="lab-entry" type="button" aria-expanded="true" aria-controls="lab-window" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="m32 5 24 14v28L32 61 8 47V19Z"/><path d="m8 19 24 14 24-14M32 33v28M20 12l24 14v28M8 33l24 14 24-14"/></svg><span class="lab-entry-copy"><span class="section-kicker" data-en="INTERACTIVE SCENE" data-zh="可交互场景">INTERACTIVE SCENE</span><strong data-en="Explore the 3D Lab" data-zh="浏览 3D 实验室">Explore the 3D Lab</strong><span class="lab-entry-description" data-en="Open the lab here. Orbit, zoom, and inspect its equipment." data-zh="在这里打开实验室，旋转、缩放并查看设备信息。">Open the lab here. Orbit, zoom, and inspect its equipment.</span></span><span class="lab-entry-arrow" aria-hidden="true">＋</span></button>
       <section id="lab-window" class="lab-window" aria-label="Interactive 3D laboratory">
         <div class="lab-window-bar"><strong data-en="Explore the 3D Lab" data-zh="浏览 3D 实验室">Explore the 3D Lab</strong><div><button id="lab-fullscreen" type="button"><span aria-hidden="true">⛶</span> <span data-en="Full screen" data-zh="全屏浏览">Full screen</span></button><button id="lab-close" type="button"><span data-en="Close" data-zh="收起窗口">Close</span> <span aria-hidden="true">×</span></button></div></div>
         <div id="lab-frame-mount" class="lab-frame-mount"></div>
+      </section>
+      <section id="assets" class="equipment-study" aria-labelledby="equipment-title">
+        <div class="equipment-top">
+          <div>
+            <span class="section-kicker" data-en="ASSET LIBRARY" data-zh="设备资源库">ASSET LIBRARY</span>
+            <h2 id="equipment-title" data-en="Synthetic models" data-zh="合成示意模型">Synthetic models</h2>
+          </div>
+          <span class="concept-count" data-en="32 objects · 4 collections" data-zh="32 件模型 · 4 个分类">32 objects · 4 collections</span>
+        </div>
+        <p class="equipment-description" data-en="Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials." data-zh="可旋转查看模型和静态碰撞盒，或下载三维文件。几何与尺寸为示意，未计入论文实验。">Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials.</p>
+        <div id="concept-groups" role="group" aria-labelledby="equipment-title">
+          <button type="button" data-group="vessels" aria-pressed="true" data-en="Labware" data-zh="器皿与样品架">Labware</button>
+          <button type="button" data-group="observation" aria-pressed="false" data-en="Optics &amp; measurement" data-zh="光学与测量">Optics &amp; measurement</button>
+          <button type="button" data-group="instruments" aria-pressed="false" data-en="Instruments &amp; displays" data-zh="仪器与终端">Instruments &amp; displays</button>
+          <button type="button" data-group="workspace" aria-pressed="false" data-en="Workstations" data-zh="工位与收纳">Workstations</button>
+        </div>
+        <p id="concept-status" role="status"></p>
+        <button id="concept-retry" type="button" data-en="Try again" data-zh="重新加载" hidden>Try again</button>
+        <div id="concept-interface" hidden>
+          <div id="concept-picker"></div>
+          <div class="concept-inspector">
+            <canvas id="model-canvas" tabindex="0"></canvas>
+            <div class="concept-meta">
+              <div aria-live="polite"><h3 id="concept-name"></h3><p id="concept-stats"></p></div>
+              <div class="model-tools">
+                <button type="button" id="model-boxes" aria-pressed="false" data-en="Collision boxes" data-zh="碰撞盒">Collision boxes</button>
+                <button type="button" id="model-reset" data-en="Reset" data-zh="复位">Reset</button>
+              </div>
+            </div>
+            <div class="concept-files">
+              <p data-en="Drag or use arrow keys to rotate." data-zh="拖动或按方向键旋转。">Drag or use arrow keys to rotate.</p>
+              <a id="concept-glb" download>GLB ↓</a>
+              <a id="concept-usdc" download>USD ↓</a>
+            </div>
+          </div>
+        </div>
       </section>
       <div class="feedback-ribbon"><span class="feedback-arrow" aria-hidden="true">↶</span><div><strong data-en="Refine the twin with real-world feedback." data-zh="用真机反馈修正数字孪生。">Refine the twin with real-world feedback.</strong><p data-en="Execution evidence → targeted observation → local correction → revalidation in simulation" data-zh="执行证据 → 针对性观测 → 局部修正 → 仿真中重新验证">Execution evidence → targeted observation → local correction → revalidation in simulation</p></div><a href="#refinement" aria-label="Read about active world refinement">↗</a></div>
     </section>

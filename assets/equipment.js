@@ -1,106 +1,6 @@
 'use strict';
 (() => {
 const $ = id => document.getElementById(id);
-const records = [
-  {
-    "id": "capper_01",
-    "name": {
-      "en": "Tube capper",
-      "zh": "旋盖机"
-    },
-    "panels": {
-      "simulation": [
-        1179,
-        832,
-        569,
-        372
-      ],
-      "real": [
-        1408,
-        893,
-        672,
-        410
-      ]
-    },
-    "geometry": {
-      "triangles": 636,
-      "gaussians": 34113
-    }
-  },
-  {
-    "id": "six_well_plate",
-    "name": {
-      "en": "Six-well plate",
-      "zh": "六孔板"
-    },
-    "panels": {
-      "simulation": [
-        2348,
-        832,
-        557,
-        372
-      ],
-      "real": [
-        2807,
-        893,
-        671,
-        410
-      ]
-    },
-    "geometry": {
-      "triangles": 6196
-    }
-  },
-  {
-    "id": "six_well_plate_cover",
-    "name": {
-      "en": "Six-well plate lid",
-      "zh": "六孔板盖"
-    },
-    "panels": {
-      "simulation": [
-        594,
-        9,
-        570,
-        380
-      ],
-      "real": [
-        709,
-        13,
-        671,
-        405
-      ]
-    },
-    "geometry": {
-      "triangles": 60
-    }
-  },
-  {
-    "id": "waterbath_01",
-    "name": {
-      "en": "Water bath",
-      "zh": "水浴锅"
-    },
-    "panels": {
-      "simulation": [
-        9,
-        423,
-        564,
-        380
-      ],
-      "real": [
-        11,
-        454,
-        670,
-        405
-      ]
-    },
-    "geometry": {
-      "triangles": 1164,
-      "gaussians": 27265
-    }
-  }
-];
 let meshes;
 const decode=(text,Type)=>new Type(Uint8Array.from(atob(text),c=>c.charCodeAt(0)).buffer);
 // Orthographic CPU rasterization keeps local file previews independent of WebGL,
@@ -165,41 +65,20 @@ function raster(canvas,asset,azimuth,elevation,zoom=1,part="",wire=false) {
   ctx.stroke();
 }
 
-let current=records[0], model, loading=false, wire=false;
+let model, wire=false;
 let angle=.56, tilt=.42, drag=null, frame;
 const canvas=$('model-canvas');
 const tr=(en,zh)=>language==='zh'?zh:en;
-const buttons=[];
-for (const item of records) {
-  const choice=document.createElement('button');
-  choice.type='button';
-  choice.onclick=()=>{current=item; renderStudy();};
-  $('study-choices').append(choice);
-  buttons.push(choice);
-}
-function renderStudy() {
-  const name=current.name[language];
-  buttons.forEach((button,i)=>{
-    button.textContent=records[i].name[language];
-    button.setAttribute('aria-pressed',String(records[i]===current));
-  });
-  for (const [id,key,label] of [['physical-view','real',tr('Real robot','真机')],['simulation-view','simulation',tr('Simulation','仿真')]]) {
-    $(id).setAttribute('viewBox',current.panels[key].join(' '));
-    $(id).setAttribute('aria-label',label+' · '+name);
-  }
-  $('study-name').textContent=name;
-  const g=current.geometry;
-  const geometry=g.gaussians ? tr('Registered mesh and scan','配准网格与扫描外观') : tr('Registered scene mesh','配准场景网格');
-  $('study-info').textContent=geometry+'  ·  '+g.triangles.toLocaleString()+tr(' triangles',' 个三角面')+
-    (g.gaussians?'  ·  '+g.gaussians.toLocaleString()+tr(' Gaussian splats',' 个高斯点'):'');
-}
-$('locate-object').onclick=()=>locateInLab(current.id);
+const directory='assets/concepts-v2/';
+const cache=new Map();
+const buttons=[...$('concept-groups').querySelectorAll('button')];
+let group='vessels', request=0;
 
 function draw() {
   cancelAnimationFrame(frame);
   frame=requestAnimationFrame(()=>{
     if (!model || !canvas.clientWidth || !canvas.clientHeight) return;
-    const ratio=drag?1:1.8;
+    const ratio=drag?1:2;
     canvas.width=Math.round(canvas.clientWidth*ratio);
     canvas.height=Math.round(canvas.clientHeight*ratio);
     raster(canvas,model,angle,tilt,1,'',wire);
@@ -214,57 +93,20 @@ function rotate(dx,dy) {
 function renderModel(){
   if(!model) return;
   $('concept-name').textContent=model[language];
+  for(const ext of ['glb','usdc']){
+    const link=$('concept-'+ext);
+    link.href=directory+model.object_id+'.'+ext;
+    link.download=model.object_id+'.'+ext;
+    link.setAttribute('aria-label',tr('Download ','下载 ')+model[language]+' '+ext.toUpperCase());
+  }
   $('concept-stats').textContent=model.pieces+tr(' parts',' 个部件')+'  ·  '+model.collisions.length+tr(' static boxes',' 个静态碰撞盒');
   canvas.setAttribute('aria-label',model[language]+tr(' · Drag or use arrow keys to rotate',' · 拖动或按方向键旋转'));
   for(const b of $('concept-picker').children){
     b.setAttribute('aria-pressed',String(b.dataset.key===model.object_id));
-    b.lastChild.textContent=b.dataset[language];
+    b.lastChild.textContent=b.lastChild.dataset[language];
   }
   draw();
 }
-async function loadModels(){
-  if (loading || model) return;
-  loading=true;
-  $('concept-status').textContent=tr('Loading 3D previews…','正在加载三维预览…');
-  try{
-    const r=await fetch('assets/concepts-v1.json');
-    if (!r.ok) throw new Error('catalog unavailable');
-    const data=await r.json();
-    meshes=data.meshes;
-    for (const parts of Object.values(meshes)) for (const part of parts) {
-      part.points=decode(part.points,Float32Array);
-      part.indices=decode(part.indices,Uint32Array);
-    }
-    const picker=document.createDocumentFragment();
-    for(const item of data.assets){
-      const b=document.createElement('button'), c=document.createElement('canvas');
-      b.type='button';
-      Object.assign(b.dataset,{key:item.object_id,en:item.en,zh:item.zh});
-      b.onclick=()=>{model=item;reset();renderModel();};
-      c.width=224;c.height=144;c.setAttribute('aria-hidden','true');
-      raster(c,item,.56,.42);
-      b.append(c,document.createElement('span'));
-      picker.append(b);
-    }
-    $('concept-picker').replaceChildren(picker);
-    model=data.assets[0];
-    $('concept-interface').hidden=false;
-    $('concept-status').hidden=true;
-    renderModel();
-  }catch{
-    $('concept-status').textContent=tr('Preview unavailable. Select Synthetic to retry.','预览暂时不可用，请点“合成示意”重试。');
-  } finally {loading=false;}
-}
-function switchView(concepts){
-  $('show-study').setAttribute('aria-pressed',String(!concepts));
-  $('show-concepts').setAttribute('aria-pressed',String(concepts));
-  $('study-evidence').hidden=concepts;
-  $('concept-assets').hidden=!concepts;
-  $('equipment-title').textContent=concepts?tr('Workstation concepts.','工位示意模型。'):$('equipment-title').dataset[language];
-  if(concepts){loadModels();draw();}
-}
-$('show-study').onclick=()=>switchView(false);
-$('show-concepts').onclick=()=>switchView(true);
 $('model-boxes').onclick=()=>{wire=!wire;$('model-boxes').setAttribute('aria-pressed',String(wire));draw();};
 $('model-reset').onclick=reset;
 canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId);};
@@ -275,6 +117,72 @@ canvas.onkeydown=e=>{
   if(delta){e.preventDefault();rotate(...delta);}
 };
 new ResizeObserver(draw).observe(canvas);
-document.addEventListener('world-language',()=>{renderStudy();renderModel();switchView($('study-evidence').hidden);});
-renderStudy();
+function pick(item){
+  model=item;
+  reset();
+  renderModel();
+}
+async function selectGroup(key){
+  group=key;
+  const token=++request;
+  for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.group===key));
+  $('concept-retry').hidden=true;
+  const status=$('concept-status');
+  status.textContent=tr('Loading models…','正在加载模型…');
+  status.hidden=false;
+  $('concept-interface').hidden=true;
+  try {
+    if(!cache.has(key)){
+      const response=await fetch(directory+key+'.json');
+      if(!response.ok) throw new Error('catalog unavailable');
+      const data=await response.json();
+      if(token!==request) return;
+      for(const parts of Object.values(data.meshes)) for(const part of parts){
+        part.points=decode(part.points,Float32Array);
+        part.indices=decode(part.indices,Uint32Array);
+      }
+      cache.set(key,data);
+    }
+    if(token!==request) return;
+    const data=cache.get(key);
+    meshes=data.meshes;
+    const picker=document.createDocumentFragment();
+    for(const item of data.assets){
+      const b=document.createElement('button'), c=document.createElement('canvas');
+      b.type='button';
+      b.dataset.key=item.object_id;
+      b.onclick=()=>pick(item);
+      c.width=260;c.height=212;c.setAttribute('aria-hidden','true');
+      raster(c,item,.56,.42);
+      const caption=document.createElement('span');
+      Object.assign(caption.dataset,{en:item.en,zh:item.zh});
+      b.append(c,caption);
+      picker.append(b);
+    }
+    $('concept-picker').replaceChildren(picker);
+    $('concept-interface').hidden=false;
+    status.hidden=true;
+    pick(data.assets[0]);
+  }catch{
+    if(token!==request) return;
+    cache.delete(key);
+    status.textContent=tr('Model collection unavailable.','模型暂时无法加载。');
+    $('concept-retry').hidden=false;
+  }
+}
+for(const b of buttons) b.onclick=()=>selectGroup(b.dataset.group);
+$('concept-retry').onclick=()=>selectGroup(group);
+document.addEventListener('world-language',()=>{
+  if(model && !$('concept-interface').hidden) renderModel();
+  if(!$('concept-status').hidden) $('concept-status').textContent=$('concept-retry').hidden?
+    tr('Loading models…','正在加载模型…'):tr('Model collection unavailable.','模型暂时无法加载。');
+});
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+    if(!entries.some(e=>e.isIntersecting)) return;
+    observer.disconnect();
+    if(!request) selectGroup(group);
+  },{rootMargin:'350px'});
+  observer.observe($('assets'));
+}else selectGroup(group);
 })();
