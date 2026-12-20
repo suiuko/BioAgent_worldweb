@@ -137,6 +137,21 @@ function pan(dx,dy){
   state.target.add(state.camera.right.clone().mulScalar(-dx*scale)).add(state.camera.up.clone().mulScalar(dy*scale));updateCamera();canvas.dataset.lastGesture='pan';
 }
 function zoom(factor){state.distance=Math.max(.08,Math.min(20,state.distance*factor));updateCamera();canvas.dataset.lastGesture='zoom';}
+let pendingAsset = null;
+function locateAsset(id) {
+  if (!priority.includes(id)) return;
+  if (!state.ready) { pendingAsset = id; return; }
+  if (!state.groups.get(id)?.loaded) return;
+  pendingAsset = null;
+  setPreset(id === 'waterbath_01' ? 'operation_site_3' : 'operation_site_2');
+  selectAsset(id, 'paper');
+  focusSelection();
+}
+window.addEventListener('message', e => {
+  if (embedded && e.origin === location.origin && e.source === window.parent && e.data?.type === 'bioagent:locate') {
+    locateAsset(e.data.asset);
+  }
+});
 function focusSelection(){
   const record=state.groups.get(state.selected);if(!record)return;
   const center=toWorld(boundsCenter(record.spec),record.spec);state.target.set(...center);
@@ -258,6 +273,7 @@ async function initialize(){
     const queue=[...state.groups.values()];
     await Promise.all(Array.from({length:3},async()=>{while(queue.length){const record=queue.shift();await Promise.all(Object.entries(record.spec.files).map(([format,path])=>safeLoad(nameLabel(record.spec),format==='glb'?'container':'gsplat',path,record.parent,record)));document.querySelector(`[data-asset-id="${record.spec.id}"]`).disabled=!record.loaded;}}));
     state.ready=true;canvas.dataset.loadedAssets=String([...state.groups.values()].filter(record=>record.loaded).length);canvas.dataset.loadErrors=String(state.errors.length);canvas.dataset.ready='true';$('loading-panel').hidden=true;renderLoadStatus();
+    locateAsset(pendingAsset || parameters.get('asset'));
   }catch(error){console.error(error);$('loading-panel').classList.add('failed');$('loading-detail').textContent=text('The scene could not start. WebGL2 and a local web server are required. ','场景未能启动，请确认 WebGL2 可用并通过本地服务器打开。')+error.message;$('loading-progress').hidden=true;canvas.dataset.ready='error';}
 }
 $('language-toggle').addEventListener('click',()=>setLanguage(language==='en'?'zh':'en'));

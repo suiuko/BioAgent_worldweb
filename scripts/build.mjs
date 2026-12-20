@@ -16,7 +16,7 @@ for (const file of ['scene/index.html', 'scene/scene.css', 'scene/viewer.mjs', '
 writeFileSync('dist/app.js', readFileSync('dist/app.js', 'utf8').replace('__LAB_VIEWER_VERSION__', viewerVersion.digest('hex').slice(0, 12)));
 // New releases must not reuse a browser's cached stylesheet or application script.
 let html = readFileSync('dist/index.html', 'utf8');
-for (const file of ['styles.css', 'app.js']) {
+for (const file of ['styles.css', 'app.js', 'assets/equipment.js']) {
   const hash = createHash('sha256').update(readFileSync(path.join('dist', file))).digest('hex').slice(0, 12);
   html = html.replace(`"${file}"`, `"${file}?v=${hash}"`);
 }

@@ -17,6 +17,12 @@ node scripts/serve.mjs --dist
 
 The build writes a fresh `dist/` directory. GitHub Actions validates and deploys this directory to GitHub Pages on pushes to `main`. The Sites identity in `.openai/hosting.json` is preserved for the existing private preview.
 
+## Equipment comparison
+
+The homepage equipment section pairs four registered display assets with corresponding panels from manuscript Figures 3 and 4. These are separate recordings, with no synchronization claim. The 3D shortcut selects the existing asset in the embedded viewer. The plate and its lid retain separate identities. The capper and water bath retain their original GLB and SOG files.
+
+The Synthetic tab loads an independent, offline-rendered collection of 12 illustrative workstation models from the BioagentNav equipment exporter. It loads the geometry on first use. These meshes and estimated collision boxes are outside the paper scene and all reported trial counts. The equipment check verifies the source figure hashes, panel bounds, scene IDs and synthetic mesh indices.
+
 ## Interactive laboratory
 
 The homepage demo section displays the laboratory in an inline interactive window, open by default. Its `scene/` iframe uses native lazy loading as the visitor approaches the section; initialization does not scroll the homepage or pause its videos. The window can be expanded to full screen or closed. Closing removes the viewer frame; reopening loads a fresh view. The main page language switch also updates the open viewer. The standalone `scene/` page remains available.

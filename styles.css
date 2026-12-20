@@ -35,3 +35,36 @@
 .collection-gain{display:flex;align-items:baseline;gap:12px;margin:17px 0 5px}.collection-gain strong{font:500 34px var(--display);letter-spacing:-1px;color:#45623d}.collection-gain span{font-size:11px;color:#7e906f}
 .protocol-gallery{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:32px 0 65px}.protocol-gallery .paper-figure{margin:0}.protocol-gallery .paper-figure>a{display:flex;align-items:center;aspect-ratio:16/9}.protocol-gallery img{width:100%;height:100%;object-fit:contain}
 @media(max-width:760px){.result-metrics>div:last-child strong{font-size:clamp(18px,5.2vw,25px);letter-spacing:-.7px}.result-metrics>div:last-child strong>span{font-size:14px}.collection-gain strong{font-size:29px}.collection-gain span{font-size:10px}.protocol-gallery{grid-template-columns:1fr;gap:27px;margin:25px 0 43px}}
+
+/* Paper evidence is kept separate from illustrative workstation models. */
+.equipment-study{margin:74px 0 34px;padding-top:35px;border-top:1px solid var(--line)}
+.equipment-study [hidden]{display:none!important}
+.equipment-top,.evidence-detail,.concept-meta,.evidence-pair figcaption{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.equipment-study h2{font:600 clamp(26px,3.1vw,40px)/1.15 var(--display);letter-spacing:-.04em;margin:10px 0 0}
+.equipment-study h3{font:650 20px/1.25 var(--display);margin:0 0 6px;letter-spacing:-.03em}
+.collection-switch,.equipment-choices,.model-tools{display:flex;flex-wrap:wrap;gap:6px}
+.collection-switch{padding:4px;background:var(--wash);border-radius:8px}
+.equipment-study button{padding:10px 14px;border:1px solid transparent;font:550 13px/1.3 var(--sans);border-radius:6px;background:transparent;color:var(--green-dark);cursor:pointer}
+.equipment-study button:hover{border-color:#8fae92}
+.collection-switch [aria-pressed=true],#locate-object{color:white;background:var(--green-dark)}
+.equipment-study p{font-size:14px;color:#5a6860;margin:0;line-height:1.65}
+.equipment-study .equipment-description{margin:16px 0 23px;font-size:16px;max-width:740px}
+.equipment-choices button,.model-tools button{border:1px solid var(--line)}
+.equipment-choices [aria-pressed=true],.model-tools [aria-pressed=true],#concept-picker [aria-pressed=true]{background:#e9f0e4;border-color:#99b18f;color:var(--green-dark)}
+.evidence-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 18px}
+.evidence-pair figure{margin:0}
+.evidence-pair figcaption{margin-bottom:10px;font-size:13px}
+.evidence-pair a{color:var(--green);font-size:12px}
+.evidence-pair svg{display:block;width:100%;aspect-ratio:1.6;border-radius:7px;background:var(--wash);overflow:hidden}
+.evidence-detail{padding:18px 20px;background:var(--wash);border-radius:8px}
+.equipment-study .comparison-note{font-size:12px;line-height:1.65;color:#68756c;margin-top:12px}
+#concept-interface{display:grid;grid-template-columns: .92fr 1.15fr;gap:22px}
+#concept-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
+#concept-picker button{min-width:0;padding:4px 5px 10px;border:1px solid var(--line);font-size:12px}
+#concept-picker canvas{width:100%;height:auto;display:block;filter:drop-shadow(1px 4px 2px #25473722)}
+#model-canvas{display:block;touch-action:none;width:100%;height:clamp(260px,29vw,370px);cursor:grab;background:radial-gradient(ellipse,#fff,#edf1e9);border:1px solid var(--line);border-radius:8px}
+#model-canvas:active{cursor:grabbing}
+.concept-meta{margin-top:16px;gap:10px}
+.model-tools button{font-size:12px;padding:8px 10px}
+@media(max-width:850px){#concept-interface{grid-template-columns:1fr}#concept-picker{display:flex;overflow:auto}#concept-picker button{flex:0 0 110px}.equipment-study{margin-top:45px}}
+@media(max-width:600px){.evidence-pair{grid-template-columns:1fr;gap:16px}.equipment-study button{font-size:12px;padding:9px 11px}.collection-switch{width:max-content;max-width:100%}.equipment-study .equipment-description{font-size:14px}.evidence-detail{padding:14px}.equipment-study h3{font-size:18px}}

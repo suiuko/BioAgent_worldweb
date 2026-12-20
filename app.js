@@ -55,6 +55,15 @@ function setLanguage(next) {
     labFrame.contentWindow?.postMessage({type:'bioagent:language',language:next}, location.origin);
   }
   renderSkills(); updatePlayButton();
+  document.dispatchEvent(new CustomEvent("world-language", {detail: next}));
+}
+let requestedAsset = null;
+function locateInLab(asset) {
+  requestedAsset = asset;
+  openLab();
+  labFrame.loading = 'eager';
+  labFrame.contentWindow?.postMessage({type:'bioagent:locate', asset}, location.origin);
+  labWindow.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 }
 function openLab({scroll = false} = {}) {
   if (labFrame) return;
@@ -69,13 +78,16 @@ function openLab({scroll = false} = {}) {
   url.searchParams.set('v','__LAB_VIEWER_VERSION__');
   labFrame.src = url.href;
   labFrame.addEventListener('load', () => labFrame?.contentWindow?.postMessage({type:'bioagent:language',language},location.origin));
+  labFrame.addEventListener('load', () => {
+    if (requestedAsset) labFrame?.contentWindow?.postMessage({type:'bioagent:locate', asset:requestedAsset},location.origin);
+  });
   labMount.replaceChildren(labFrame);
   if (scroll) labWindow.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 }
 labOpen.addEventListener('click', () => openLab({scroll:true}));
 document.querySelector('#lab-close').addEventListener('click', async () => {
   if (document.fullscreenElement === labWindow) await document.exitFullscreen();
-  labFrame?.remove(); labFrame = null;
+  labFrame?.remove(); labFrame = null; requestedAsset = null;
   labWindow.hidden = true; labOpen.hidden = false; labOpen.setAttribute('aria-expanded','false');
   labOpen.focus({preventScroll:true});
 });
