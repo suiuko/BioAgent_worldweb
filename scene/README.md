@@ -65,3 +65,12 @@ The new GLB has 2,232 triangles and is 59,172 bytes. It replaces the old box in 
 The original background retains a scan of the former closed white box. The exporter mirrors the source installer's local appearance mask: box-local X/Y half extents plus 9 mm, and height −12 mm to closed height +14 mm. It zeroes alpha for **4,907** remaining web splats in that footprint (the source scan reports 4,925 before the original web export masks and position quantization). The versioned SOG preserves all other archive entries byte-for-byte; its lossless SH0 round trip preserves every color and every unaffected opacity byte. This removes the scan shell that otherwise obscures the new cavity and lid, while retaining the continuous modeled tabletop. No whole-room recoloring or reconstruction is performed.
 
 Browser validation on 2026-11-16 used the built project-subpath preview: 19/19 resources loaded, no console warnings/errors. The new box was selected by an actual canvas click (`rendered` picking), with bilingual name, closed-envelope dimensions, evidence and purpose; its open lid and cavity were inspected at close range. A camera drag retained the selected ID. Both operation presets and 390 × 844 layout were checked; the bubble stays inside the mobile canvas. Existing approximate plastic and scan material limitations still apply.
+
+## Virtual instrument exhibit
+
+The opening view adds a temporary display bench beside the scanned worktop. Choose either original camera preset to remove the exhibit and restore the original lighting. The exhibit and its model bounds are held separately from the registered scene. Camera and display poses are for visualization only.
+
+- Click a model, its label, or its thumbnail. Rotate the display copy, focus on it, or return to the overview. The arrows on the bench change sets. The sidebar searches all 98 entries.
+- Open `scene/?lang=zh&display=biotek_405ts` to select a model, or `scene/?display=off` to open the original scene directly. Existing registered-asset deep links still open the original scene.
+- The parent page sends a model ID to the same-origin viewer. Only entries in the local catalog can be loaded. Older requests are discarded after a page change.
+- See the [third-party notices](../assets/instruments/CREDITS.md) for source families, per-model changes and terms.

@@ -19,9 +19,11 @@ The build writes a fresh `dist/` directory. GitHub Actions validates and deploys
 
 ## Model library
 
-The first collection below the 3D laboratory displays 12 instrument models from LabDojo and ChemLab-Assets under **CC BY-NC 4.0**. See [full attribution, source revisions and terms](assets/instruments/CREDITS.md). This educational gallery is separate from the measured scene, simulation data and reported trials. The viewer uses the site's vendored PlayCanvas module. It loads one GLB at a time and shows a locally rendered WebP if 3D is unavailable.
+The LabDojo exhibit spans 98 catalog entries across four categories. It includes 95 instruments and robots, plus the three platform components documented in the [third-party notices](assets/instruments/CREDITS.md). Model names identify reference equipment. The exhibit has illustrative scales and positions. It is separate from the 15 registered assets, research data and reported trials.
 
-The catalog records names, viewing angles, digests, original Git blob IDs and ChemLab-Assets paths. Camera orientation is applied only at render time. Run `node scripts/check-instruments.mjs` to verify files against the catalog and check credit links.
+The gallery shows 12 thumbnails per page. Filter by category or search in English or Chinese. “View on the 3D lab bench” opens the embedded scene at the selected item. The independent viewer loads one GLB and uses the local WebP preview as a fallback. The lab displays up to three external models at once. See [scene controls](scene/README.md).
+
+The catalog records source paths, upstream digests, Git blob IDs, delivered digests and viewing angles. We exported static versions of 31 models using glTF Transform 4.5.1 and Meshoptimizer 0.25.0 to remove animation tracks or decode compressed meshes. The other 67 retain the upstream GLB bytes. Run `node scripts/check-instruments.mjs` to check coverage, delivered files, previews and notices.
 
 ### Synthetic models
 

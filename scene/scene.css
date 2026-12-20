@@ -12,3 +12,70 @@
 .asset-bubble p{font-size:11px;line-height:1.7;color:#6c8260;margin-top:9px}.bubble-hint{display:block;border-top:1px solid #e1e9d9;font-size:9px;color:#8d9f7e;margin-top:10px;padding-top:9px}
 @media(max-width:700px){.asset-bubble{width:min(224px,calc(100% - 20px));padding:12px 14px}.asset-bubble>strong{font-size:14px}.asset-bubble p{font-size:10px}}
 @media(min-width:701px) and (max-width:980px){.empty-selection h1{font-size:20px;letter-spacing:-.5px}}
+
+/* LabDojo is a removable display layer, separate from the registered scene. */
+.lab-page [hidden]{display:none!important}
+#view-exhibit{font-weight:650}
+#view-exhibit:disabled{opacity:.55}
+.lab-viewport.exhibiting .viewport-badge{display:none}
+#exhibit-overlay{position:absolute;inset:0;pointer-events:none}
+#exhibit-overlay>span,.exhibit-nav{position:absolute;background:#1c352ee6;color:#fff;border:1px solid #cce5ce50;border-radius:5px;backdrop-filter:blur(5px)}
+#exhibit-overlay>span{top:16px;left:17px;padding:9px 11px;letter-spacing:.11em;font-size:10px}
+#exhibit-overlay button{pointer-events:auto}
+.exhibit-nav{bottom:20px;left:20px;display:flex;align-items:center;gap:5px}
+.exhibit-nav button{width:34px;height:33px;border:0;color:white;background:none;font-size:22px}
+.exhibit-nav button:hover{background:#ffffff20}
+#bench-number{font-size:12px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+#exhibit-markers button{position:absolute;display:block;transform:translate(-50%,-50%);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:min(24%,178px);color:white;background:#182f29ea;border:1px solid #ffffff60;font-size:11px;line-height:1.2;font-weight:550;padding:7px 10px;box-shadow:0 2px 6px #24362e29;border-radius:5px}
+#exhibit-markers button[aria-pressed=true],#exhibit-markers button:hover{background:#f0ffdd;color:#213c29;border-color:#b6d68a}
+#exhibit-panel{color:var(--green-dark)}
+.exhibit-heading,.exhibit-pages,#exhibit-actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.exhibit-heading .section-kicker{text-transform:uppercase}
+#exhibit-panel p,.exhibit-heading,#exhibit-page,#exhibit-panel label{font-size:11px;line-height:1.55;color:#647962}
+#exhibit-panel p{margin:7px 0 12px}
+#exhibit-panel button,#exhibit-search{font:500 12px/1.3 var(--sans);color:var(--green-dark);border:1px solid #d4dfca;border-radius:5px;background:#fff;min-height:31px;padding:6px 10px;min-width:0}
+#exhibit-panel button:is(:hover,[aria-pressed=true]){border-color:var(--green);background:#ecf3e7}
+#exhibit-panel button:disabled{opacity:.55}
+#exhibit-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#exhibit-slots button{padding:2px;display:grid;place-items:center}
+#exhibit-slots img{width:100%;max-height:78px;object-fit:contain}
+.exhibit-pages{margin-top:8px}
+#exhibit-info{margin:14px 0;padding:12px 0;border-block:1px solid #dbe4d4}
+#exhibit-info h2{font:650 17px/1.24 var(--display);letter-spacing:-.035em;margin:0;overflow-wrap:anywhere}
+#exhibit-info p{margin:4px 0 9px}
+#exhibit-actions button{font-size:17px;min-width:34px}
+#exhibit-actions #exhibit-focus{flex:1;font-size:12px;color:#fff;background:var(--green-dark);padding:9px 2px}
+#exhibit-panel a:hover{text-decoration:underline}
+#exhibit-panel label{display:block;font-weight:650;margin-bottom:5px}
+#exhibit-search{display:block;width:100%;padding:9px}
+#exhibit-results{margin-top:6px;display:grid;max-height:232px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;gap:2px}
+#exhibit-results button{border-color:transparent;background:transparent;display:flex;align-items:center;gap:8px;font-size:11px;padding:4px 6px;text-align:left}
+#exhibit-results img{width:37px;aspect-ratio:1.3}
+@media(min-width:981px){.lab-shell:has(.exhibiting){grid-template-columns:minmax(0,1fr) 270px}}
+@media(max-width:700px){
+ .lab-toolbar{padding:0 8px}.view-buttons{gap:3px}.view-buttons button{flex:1 0 0;padding:9px 2px;font-size:10px;line-height:1.25}
+ #view-exhibit{flex-grow:1.17}
+ #exhibit-overlay>span{top:12px;left:12px;font-size:8px}
+ .exhibit-nav{bottom:14px;left:12px;gap:0}
+ .exhibit-nav button{width:26px;height:28px}
+ #bench-number{min-width:36px;font-size:10px}
+ #exhibit-markers button{padding:6px 4px;font-size:9px;max-width:28%}
+ #exhibit-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+ #exhibit-panel>*{grid-column:1/-1}
+ #exhibit-slots,.exhibit-pages{grid-column:1}
+ #exhibit-info{grid-column:2;grid-row:3/5;border:none;margin:0;padding:0}
+ #exhibit-info h2{font-size:14px}
+ #exhibit-panel label{margin-top:14px}
+ #exhibit-actions button{min-width:26px;padding:6px}
+ #exhibit-results{grid-template-columns:1fr 1fr;max-height:176px}
+ #exhibit-panel #exhibit-results button{font-size:10px}
+}
+.lab-notice{padding:14px 22px;text-align:right;font-size:11px;color:var(--green-dark)}.is-embedded .lab-notice{display:none}
+#bench-selection{position:absolute;right:15px;top:16px;padding:3px 4px 3px 12px;display:flex;align-items:center;gap:5px;background:#f3f8efeF;color:#294c3e;box-shadow:0 1px 6px #1b422d26;border:1px solid #bbcfbc;border-radius:6px;max-width:calc(100% - 176px)}
+#bench-name{font-size:12px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#bench-selection button{border:0;background:#dce8da;color:#294c3e;padding:0 9px;border-radius:4px;height:30px;flex:none;font-size:12px}
+#bench-selection #bench-rotate{font-size:17px}
+@media(max-width:700px){
+  #exhibit-overlay:has(#bench-selection:not([hidden]))>span{display:none}
+  #bench-selection{max-width:calc(100% - 24px);right:12px;top:12px}
+}

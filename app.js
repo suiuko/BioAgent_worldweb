@@ -70,6 +70,10 @@ function openLab({scroll = false} = {}) {
   url.searchParams.set('v','__LAB_VIEWER_VERSION__');
   labFrame.src = url.href;
   labFrame.addEventListener('load', () => labFrame?.contentWindow?.postMessage({type:'bioagent:language',language},location.origin));
+  labFrame.addEventListener('load', () => {
+    const id = labFrame?.dataset.requestedDisplay;
+    if (id) labFrame.contentWindow.postMessage({type:'bioagent:display', id}, location.origin);
+  });
   labMount.replaceChildren(labFrame);
   if (scroll) labWindow.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 }
@@ -122,3 +126,14 @@ tabs.forEach((tab, index) => {
 });
 setLanguage(language);
 openLab();
+
+// The catalog and the embedded lab share only a public model identifier.
+document.addEventListener('world-show-instrument', event => {
+  const id = event.detail;
+  if (typeof id !== 'string' || !/^[a-z0-9_]+$/.test(id)) return;
+  if (!labFrame) openLab({scroll:true});
+  labFrame.loading = 'eager';
+  labFrame.contentWindow?.postMessage({type:'bioagent:display',id}, location.origin);
+  labFrame.dataset.requestedDisplay = id;
+  labWindow.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant':'smooth',block:'center'});
+});

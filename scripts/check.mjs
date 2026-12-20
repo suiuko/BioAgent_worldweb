@@ -22,6 +22,7 @@ execFileSync(process.execPath, ['--check', 'assets/instruments.mjs']);
 execFileSync(process.execPath, ['--check', 'assets/instrument-viewer.mjs']);
 execFileSync(process.execPath, ['scripts/check-instruments.mjs'], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', 'scene/viewer.mjs']);
+execFileSync(process.execPath, ['--check', 'scene/exhibit.mjs']);
 execFileSync(process.execPath, ['--check', 'scene/math.mjs']);
 execFileSync(process.execPath, ['scripts/check-scene.mjs'], {stdio:'inherit'});
 execFileSync(process.execPath, ['scripts/check-research.mjs'], {stdio:'inherit'});

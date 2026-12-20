@@ -12,7 +12,7 @@ for (const item of ['index.html', 'styles.css', 'app.js', 'assets', 'scene']) cp
 // Version the embedded document as well as its scripts and styles: an iframe
 // navigation can otherwise retain an older scene/index.html after a release.
 const viewerVersion = createHash('sha256');
-for (const file of ['scene/index.html', 'scene/scene.css', 'scene/viewer.mjs', 'scene/math.mjs', 'scene/data/scene-20261116.json', 'styles.css']) viewerVersion.update(readFileSync(file));
+for (const file of ['scene/index.html', 'scene/scene.css', 'scene/viewer.mjs', 'scene/exhibit.mjs', 'assets/instruments/catalog.json', 'scene/math.mjs', 'scene/data/scene-20261116.json', 'styles.css']) viewerVersion.update(readFileSync(file));
 writeFileSync('dist/app.js', readFileSync('dist/app.js', 'utf8').replace('__LAB_VIEWER_VERSION__', viewerVersion.digest('hex').slice(0, 12)));
 // New releases must not reuse a browser's cached stylesheet or application script.
 let html = readFileSync('dist/index.html', 'utf8');
@@ -29,7 +29,9 @@ let sceneHtml = readFileSync('dist/scene/index.html', 'utf8');
 const sharedStyleHash = createHash('sha256').update(readFileSync('styles.css')).digest('hex').slice(0, 12);
 sceneHtml = sceneHtml.replace('"../styles.css"', `"../styles.css?v=${sharedStyleHash}"`);
 for (const file of ['scene.css', 'viewer.mjs']) {
-  const hash = createHash('sha256').update(readFileSync(path.join('scene', file))).digest('hex').slice(0, 12);
+  const digest = createHash('sha256').update(readFileSync(path.join('scene', file)));
+  if (file === 'viewer.mjs') digest.update(readFileSync('scene/exhibit.mjs')).update(readFileSync('assets/instruments/catalog.json'));
+  const hash = digest.digest('hex').slice(0, 12);
   sceneHtml = sceneHtml.replace(`"${file}"`, `"${file}?v=${hash}"`);
 }
 writeFileSync('dist/scene/index.html', sceneHtml);

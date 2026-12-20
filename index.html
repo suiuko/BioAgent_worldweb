@@ -77,12 +77,18 @@
             <h2 id="equipment-title" data-en="3D model library" data-zh="三维模型库">3D model library</h2>
           </div>
           <div class="library-switch" role="group" aria-labelledby="equipment-title">
-            <button type="button" aria-controls="instrument-library" aria-pressed="true" data-en="LabDojo instruments · 12" data-zh="LabDojo 仪器 · 12">LabDojo instruments · 12</button>
+            <button type="button" aria-controls="instrument-library" aria-pressed="true" data-en="LabDojo · 98" data-zh="LabDojo · 98">LabDojo · 98</button>
             <button type="button" aria-controls="synthetic-library" aria-pressed="false" data-en="Synthetic models · 32" data-zh="合成示意 · 32">Synthetic models · 32</button>
           </div>
         </div>
         <div id="instrument-library">
-          <p class="equipment-description" data-en="Inspect models of commercial instruments from LabDojo and ChemLab-Assets. This collection is separate from our laboratory reconstruction and the paper’s experiments." data-zh="查看 LabDojo 与 ChemLab-Assets 提供的商用仪器外观模型。这组外部模型独立于上方的实景重建，未计入论文实验。">Inspect models of commercial instruments from LabDojo and ChemLab-Assets. This collection is separate from our laboratory reconstruction and the paper’s experiments.</p>
+          <p class="equipment-description" data-en="Explore 95 instrument and robot models and 3 platform components. Select a model to see it on the virtual bench. The exhibits are separate from the paper’s experiments." data-zh="收录 95 款仪器与机械臂模型和 3 个平台部件。选中后可在上方实验室的虚拟展台查看。这些外部模型未计入论文实验。">Explore 95 instrument and robot models and 3 platform components. Select a model to see it on the virtual bench. The exhibits are separate from the paper’s experiments.</p>
+          <div id="instrument-filters" hidden>
+            <input id="instrument-search" type="search" autocomplete="off" maxlength="90">
+            <select id="instrument-category"></select>
+            <span id="instrument-matches" role="status"></span>
+            <button type="button" id="instrument-clear" hidden data-en="Clear filters" data-zh="清除筛选">Clear filters</button>
+          </div>
           <div id="instrument-layout" hidden>
             <div class="instrument-inspector">
               <div class="instrument-display">
@@ -105,15 +111,19 @@
                   <button type="button" id="instrument-next">→</button>
                 </div>
               </div>
+              <button id="instrument-place" type="button" data-en="View on the 3D lab bench ↑" data-zh="在 3D 实验室中查看 ↑">View on the 3D lab bench ↑</button>
             </div>
-            <div id="instrument-picker" role="group" aria-labelledby="equipment-title"></div>
+            <div class="instrument-pages">
+              <div id="instrument-picker" role="group" aria-labelledby="equipment-title"></div>
+              <div class="instrument-page-nav">
+                <button type="button" id="instrument-page-prev">←</button>
+                <span id="instrument-page-number"></span>
+                <button type="button" id="instrument-page-next">→</button>
+              </div>
+            </div>
           </div>
           <p id="instrument-status" role="status" data-en="Loading instruments…" data-zh="正在加载仪器…">Loading instruments…</p>
           <button type="button" id="instrument-retry" hidden data-en="Retry" data-zh="重试">Retry</button>
-          <div class="instrument-credits">
-            <p><a href="https://labdojo.github.io/?lang=zh" target="_blank" rel="noopener">LabDojo</a> · <a href="https://huggingface.co/datasets/MBZUAI/ChemLab-Assets" target="_blank" rel="noopener">ChemLab-Assets</a> © 2026 Zirui Song et al. (MBZUAI) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
-            <div><a id="instrument-source" target="_blank" rel="noopener" data-en="Model source ↗" data-zh="模型来源 ↗" hidden>Model source ↗</a><a href="https://github.com/suiuko/BioAgent_worldweb/blob/main/assets/instruments/CREDITS.md" target="_blank" rel="noopener" data-en="Credits &amp; terms ↗" data-zh="署名与使用条款 ↗">Credits &amp; terms ↗</a></div>
-          </div>
         </div>
         <div id="synthetic-library" hidden>
           <p class="equipment-description" data-en="Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials." data-zh="可旋转查看模型和静态碰撞盒，或下载三维文件。几何与尺寸为示意，未计入论文实验。">Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials.</p>
@@ -192,6 +202,6 @@
 
     <section class="closing content-width"><span class="section-kicker" data-en="THE RESEARCH DIRECTION" data-zh="研究方向">THE RESEARCH DIRECTION</span><h2 data-en="Learn in the twin. Improve with reality." data-zh="在孪生中学习，以现实推动修正。">Learn in the twin.<br>Improve with reality.</h2><p data-en="Interactive worlds, transferable skills, and an evidence-driven loop between simulation and the physical robot." data-zh="可交互的世界、可迁移的技能，以及由证据驱动的仿真与真机闭环。">Interactive worlds, transferable skills, and an evidence-driven loop between simulation and the physical robot.</p><a class="primary-button" href="#demos"><span data-en="Watch both demonstrations" data-zh="观看两段完整演示">Watch both demonstrations</span><span>↑</span></a></section>
   </main>
-  <footer class="site-footer content-width"><a class="brand footer-brand" href="#">BioAgent<span class="brand-light">-world</span></a><span data-en="Interactive Digital Twins for Scalable Robot Skill Learning" data-zh="用于规模化机器人技能学习的可交互数字孪生">Interactive Digital Twins for Scalable Robot Skill Learning</span><a href="#" class="back-top"><span data-en="Back to top" data-zh="返回顶部">Back to top</span> ↑</a></footer>
+  <footer class="site-footer content-width"><a class="brand footer-brand" href="#">BioAgent<span class="brand-light">-world</span></a><span data-en="Interactive Digital Twins for Scalable Robot Skill Learning" data-zh="用于规模化机器人技能学习的可交互数字孪生">Interactive Digital Twins for Scalable Robot Skill Learning</span><a class="site-notice" href="https://github.com/suiuko/BioAgent_worldweb/blob/main/assets/instruments/CREDITS.md" target="_blank" rel="noopener" data-en="Third-party notices" data-zh="第三方声明">Third-party notices</a><a href="#" class="back-top"><span data-en="Back to top" data-zh="返回顶部">Back to top</span> ↑</a></footer>
 </body>
 </html>

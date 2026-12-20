@@ -7,7 +7,8 @@ const priority=['reagent_rack_black_01','pipette_body','six_well_plate','six_wel
 let language='en';
 try{language=localStorage.getItem('bioagent-world-language')==='zh'?'zh':'en';}catch{}
 const parameters=new URLSearchParams(location.search),embedded=parameters.get('embedded')==='1'&&window.parent!==window;
-if(embedded){document.body.classList.add('is-embedded');if(['en','zh'].includes(parameters.get('lang')))language=parameters.get('lang');}
+if(embedded)document.body.classList.add('is-embedded');
+if(['en','zh'].includes(parameters.get('lang')))language=parameters.get('lang');
 const text=(en,zh)=>language==='zh'?zh:en;
 const state={scene:null,app:null,camera:null,picker:null,groups:new Map(),selected:null,hovered:null,hoverPoint:null,interacting:false,bubbleKey:null,preset:null,ready:false,errors:[],loaded:0,total:0,scanVisible:true,viewRevision:0,pickToken:0,target:new pc.Vec3(),yaw:0,pitch:0,distance:1};
 // Presentation copy stays separate from the original, checksummed export.
@@ -28,6 +29,8 @@ const equipmentPurpose={
   waste_container:['Collects discarded pipette tips; the hinged lid rests open on the table','收集废弃枪头，翻盖打开并由台面承托'],
   capper_01:['Caps and uncaps reagent tubes','用于旋紧和旋开试管盖']
 };
+let exhibit = null;
+const recordFor = id => state.groups.get(id) || exhibit?.records.get(id);
 function nameLabel(spec,lang=language){return spec.id==='pipette_tip_01'?(lang==='zh'?'移液枪头':'Pipette tip'):spec.name[lang];}
 function setLanguage(next){
   language=next;document.documentElement.lang=next==='zh'?'zh-CN':'en';
@@ -40,11 +43,13 @@ function setLanguage(next){
   $('zoom-out').setAttribute('aria-label',text('Zoom out','缩小'));
   $('clear-selection').setAttribute('aria-label',text('Clear selection','取消选择'));
   for(const [id,record] of state.groups){const button=document.querySelector(`[data-asset-id="${id}"]`);if(button)button.firstElementChild.textContent=nameLabel(record.spec);}
-  renderDetails();renderViewLabel();renderLoadStatus();renderBubble();
+  renderDetails();renderViewLabel();renderLoadStatus();renderBubble();exhibit?.translate();
   $('toggle-background').textContent=text(state.scanVisible?'Scan on':'Scan off',state.scanVisible?'扫描：开':'扫描：关');
 }
 function renderViewLabel(){
-  const key=state.preset;$('view-label').textContent=key?text(`Operation site ${key.endsWith('2')?'2':'3'}`,`操作位 ${key.endsWith('2')?'2':'3'}`):text('Custom view','自由视角');
+  const key=state.preset;
+  $('view-exhibit').classList.toggle('active',!!exhibit?.active);
+  $('view-label').textContent=key==='exhibit'?text('Virtual exhibit','虚拟展台'):key?text(`Operation site ${key.endsWith('2')?'2':'3'}`,`操作位 ${key.endsWith('2')?'2':'3'}`):text('Custom view','自由视角');
   ['2','3'].forEach(n=>$(`view-site-${n}`).classList.toggle('active',key===`operation_site_${n}`));
 }
 function renderLoadStatus(){
@@ -58,15 +63,15 @@ function evidenceLabel(spec){
   if(spec.dimensions_evidence==='scan-fitted closed-box envelope')return text('Scan-fitted closed-box envelope','根据扫描配准的闭盖外形尺寸');
   return spec.dimensions_evidence||text('Not provided','未提供');
 }
-function dimensionsLabel(spec){return spec.dimensions_source_xyz_m.map(v=>Number(v.toFixed(6))).join(' × ')+' m';}
-function purposeLabel(spec){return equipmentPurpose[spec.id]?.[language==='zh'?1:0]||spec.description?.[language]||text('Laboratory equipment','实验室设备');}
+function dimensionsLabel(spec){if(spec.external)return text('LabDojo · Scaled exhibit','LabDojo · 比例示意');return spec.dimensions_source_xyz_m.map(v=>Number(v.toFixed(6))).join(' × ')+' m';}
+function purposeLabel(spec){if(spec.external)return text(spec.external.en,spec.external.zh);return equipmentPurpose[spec.id]?.[language==='zh'?1:0]||spec.description?.[language]||text('Laboratory equipment','实验室设备');}
 function setHover(id,point=null){
   state.hovered=id;state.hoverPoint=point;canvas.dataset.hoveredId=id||'';
   canvas.classList.toggle('is-hovering',!!id);renderBubble();
 }
 function renderBubble(){
-  const bubble=$('asset-bubble'),id=state.hovered||state.selected,record=state.groups.get(id);
-  if(!record||!state.camera||state.interacting){bubble.hidden=true;canvas.removeAttribute('aria-describedby');return;}
+  const bubble=$('asset-bubble'),id=state.hovered||state.selected,record=recordFor(id);
+  if(!record||!state.camera||state.interacting||(record.spec.external&&id===state.selected)){bubble.hidden=true;canvas.removeAttribute('aria-describedby');return;}
   const pinned=!state.hovered||id===state.selected,key=`${id}:${language}:${pinned}`;
   if(state.bubbleKey!==key){
     $('bubble-name').textContent=nameLabel(record.spec);$('bubble-dimensions').textContent=dimensionsLabel(record.spec);
@@ -87,6 +92,7 @@ function renderBubble(){
   bubble.style.left=`${place.left}px`;bubble.style.top=`${place.top}px`;bubble.style.setProperty('--bubble-arrow',`${place.arrow}px`);bubble.dataset.above=String(place.above);
 }
 function renderDetails(){
+  exhibit?.panel();
   const record=state.groups.get(state.selected),spec=record?.spec;
   $('empty-selection').hidden=!!spec;$('asset-details').hidden=!spec;$('selection-caption').hidden=!spec;
   document.querySelectorAll('[data-asset-id]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.assetId===state.selected)));
@@ -106,13 +112,13 @@ function renderDetails(){
   $('selection-caption').textContent=`${nameLabel(spec)} · ${spec.id}`;
 }
 function selectAsset(id,method='directory'){
-  if(id&&!state.groups.has(id))return;
-  const old=state.groups.get(state.selected);
+  if(id&&!recordFor(id))return;
+  const old=recordFor(state.selected);
   if(old)for(const material of old.highlights){material.mesh.material=material.original;material.highlight.destroy();}
   if(old)old.highlights=[];
   state.selected=id;canvas.dataset.selectedId=id||'';canvas.dataset.pickMethod=method;
-  const current=state.groups.get(id);
-  if(current)for(const mesh of current.meshes){
+  const current=recordFor(id);
+  if(current&&!current.spec.external)for(const mesh of current.meshes){
     const original=mesh.material,highlight=original.clone();
     if(highlight.emissive){highlight.emissive.set(.08,.35,.11);highlight.emissiveIntensity=1;highlight.update();mesh.material=highlight;current.highlights.push({mesh,original,highlight});}
   }
@@ -127,6 +133,7 @@ function updateCamera(custom=true){
 }
 function setPreset(key){
   if(!state.scene)return;
+  exhibit?.close();
   const preset=state.scene.view_presets[key],eye=new pc.Vec3(...preset.eye);state.target.set(...preset.target);
   const d=eye.clone().sub(state.target);state.distance=d.length();state.yaw=Math.atan2(d.x,d.z);state.pitch=Math.asin(d.y/state.distance);state.preset=key;state.pickToken++;
   updateCamera(false);renderViewLabel();canvas.dataset.view=key;
@@ -137,7 +144,18 @@ function pan(dx,dy){
   state.target.add(state.camera.right.clone().mulScalar(-dx*scale)).add(state.camera.up.clone().mulScalar(dy*scale));updateCamera();canvas.dataset.lastGesture='pan';
 }
 function zoom(factor){state.distance=Math.max(.08,Math.min(20,state.distance*factor));updateCamera();canvas.dataset.lastGesture='zoom';}
-let pendingAsset = null;
+let pendingAsset = null, pendingDisplay = null;
+function resetView(){
+  if(exhibit?.active) exhibit.open();
+  else setPreset(state.scene?.initial_view);
+}
+$('view-exhibit').onclick=()=>exhibit.open();
+window.addEventListener('message',event=>{
+  if(!embedded||event.origin!==location.origin||event.source!==window.parent)return;
+  if(event.data?.type!=='bioagent:display'||typeof event.data.id!=='string')return;
+  if(exhibit) exhibit.open(event.data.id);
+  else pendingDisplay=event.data.id;
+});
 function locateAsset(id) {
   if (!priority.includes(id)) return;
   if (!state.ready) { pendingAsset = id; return; }
@@ -153,14 +171,14 @@ window.addEventListener('message', e => {
   }
 });
 function focusSelection(){
-  const record=state.groups.get(state.selected);if(!record)return;
+  const record=recordFor(state.selected);if(!record)return;
   const center=toWorld(boundsCenter(record.spec),record.spec);state.target.set(...center);
   const box=record.spec.pick_bounds_y_up_m;const size=Math.max(...box[0].map((v,i)=>box[1][i]-v));state.distance=Math.max(.25,size*3.4);updateCamera();
 }
 function pickBoundsAt(x,y){
   const camera=state.camera,origin=camera.getPosition(),far=camera.camera.screenToWorld(x,y,camera.camera.farClip),direction=far.sub(origin).normalize();
   let closest=Infinity,id=null;
-  for(const [key,record] of state.groups){if(!record.loaded)continue;const distance=rayBoundsDistance([origin.x,origin.y,origin.z],[direction.x,direction.y,direction.z],record.spec);if(distance!==null&&distance<closest){closest=distance;id=key;}}
+  for(const [key,record] of [...state.groups,...(exhibit?.records||[])]){if(!record.loaded)continue;const distance=rayBoundsDistance([origin.x,origin.y,origin.z],[direction.x,direction.y,direction.z],record.spec);if(distance!==null&&distance<closest){closest=distance;id=key;}}
   return id;
 }
 async function pickAt(x,y){
@@ -217,12 +235,12 @@ function installControls(){
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(state.camera)zoom(Math.exp(Math.max(-120,Math.min(120,e.deltaY))*.002));},{passive:false});
   canvas.addEventListener('keydown',e=>{
     if(!state.ready)return;
-    if(e.key==='2')setPreset('operation_site_2');else if(e.key==='3')setPreset('operation_site_3');else if(e.key.toLowerCase()==='r')setPreset(state.scene.initial_view);else if(e.key==='Escape')selectAsset(null);else if(e.key==='+'||e.key==='=')zoom(.85);else if(e.key==='-')zoom(1.15);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){const dx=e.key==='ArrowLeft'?-15:e.key==='ArrowRight'?15:0,dy=e.key==='ArrowUp'?-15:e.key==='ArrowDown'?15:0;if(e.shiftKey)pan(dx,dy);else orbit(dx,dy);}else return;e.preventDefault();
+    if(e.key==='2')setPreset('operation_site_2');else if(e.key==='3')setPreset('operation_site_3');else if(e.key.toLowerCase()==='r')resetView();else if(e.key==='Escape')selectAsset(null);else if(e.key==='+'||e.key==='=')zoom(.85);else if(e.key==='-')zoom(1.15);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){const dx=e.key==='ArrowLeft'?-15:e.key==='ArrowRight'?15:0,dy=e.key==='ArrowUp'?-15:e.key==='ArrowDown'?15:0;if(e.shiftKey)pan(dx,dy);else orbit(dx,dy);}else return;e.preventDefault();
   });
   window.addEventListener('blur',()=>{pointers.clear();gesture=null;state.interacting=false;canvas.classList.remove('dragging');setHover(null);});
 }
 function drawSelection(){
-  const record=state.groups.get(state.selected);if(!record)return;
+  const record=recordFor(state.selected);if(!record||record.spec.external)return;
   const bounds=record.spec.pick_bounds_y_up_m,padding=.002;
   const corners=Array.from({length:8},(_,i)=>toWorld([0,1,2].map(axis=>bounds[(i>>axis)&1][axis]+(((i>>axis)&1)?padding:-padding)),record.spec));
   const color=new pc.Color(.65,1,.3);
@@ -263,7 +281,7 @@ async function initialize(){
       visibility.observe(viewport);
     }
     setPreset(scene.initial_view);
-    app.on('update',()=>{if(app.autoRender){drawSelection();renderBubble();}});
+    app.on('update',()=>{if(app.autoRender){drawSelection();renderBubble();exhibit?.markers();}});
     app.start();installControls();
     state.total=2+scene.assets.reduce((count,asset)=>count+Object.keys(asset.files).length,0);$('loading-progress').max=state.total;
     // Both world resources are already metric Y-up; the root remains identity.
@@ -283,11 +301,22 @@ async function initialize(){
     const queue=[...state.groups.values()];
     await Promise.all(Array.from({length:3},async()=>{while(queue.length){const record=queue.shift();await Promise.all(Object.entries(record.spec.files).map(([format,path])=>safeLoad(nameLabel(record.spec),format==='glb'?'container':'gsplat',path,record.parent,record)));document.querySelector(`[data-asset-id="${record.spec.id}"]`).disabled=!record.loaded;}}));
     state.ready=true;canvas.dataset.loadedAssets=String([...state.groups.values()].filter(record=>record.loaded).length);canvas.dataset.loadErrors=String(state.errors.length);canvas.dataset.ready='true';$('loading-panel').hidden=true;renderLoadStatus();
-    locateAsset(pendingAsset || parameters.get('asset'));
+    const registered = pendingAsset || parameters.get('asset');
+    locateAsset(registered);
+    try {
+      const {createExhibit}=await import('./exhibit.mjs'+new URL(import.meta.url).search);
+      exhibit=await createExhibit({state,text,select:selectAsset,hover:setHover,updateCamera,renderDetails,renderViewLabel});
+      $('view-exhibit').disabled=false;
+      if(pendingDisplay || (!registered && !state.selected && !canvas.dataset.lastGesture && parameters.get('display')!=='off')) {
+        exhibit.open(pendingDisplay || parameters.get('display'));
+      }
+    } catch {
+      $('view-exhibit').title=text('Exhibit unavailable. Reload to retry.','展台加载失败，请刷新后重试。');
+    }
   }catch(error){console.error(error);$('loading-panel').classList.add('failed');$('loading-detail').textContent=text('The scene could not start. WebGL2 and a local web server are required. ','场景未能启动，请确认 WebGL2 可用并通过本地服务器打开。')+error.message;$('loading-progress').hidden=true;canvas.dataset.ready='error';}
 }
 $('language-toggle').addEventListener('click',()=>setLanguage(language==='en'?'zh':'en'));
-$('view-site-2').addEventListener('click',()=>setPreset('operation_site_2'));$('view-site-3').addEventListener('click',()=>setPreset('operation_site_3'));$('reset-view').addEventListener('click',()=>setPreset(state.scene?.initial_view));
+$('view-site-2').addEventListener('click',()=>setPreset('operation_site_2'));$('view-site-3').addEventListener('click',()=>setPreset('operation_site_3'));$('reset-view').addEventListener('click',resetView);
 $('zoom-in').addEventListener('click',()=>{if(state.camera)zoom(.85);});$('zoom-out').addEventListener('click',()=>{if(state.camera)zoom(1.15);});
 $('clear-selection').addEventListener('click',()=>selectAsset(null));$('focus-selection').addEventListener('click',focusSelection);
 $('toggle-background').addEventListener('click',()=>{state.scanVisible=!state.scanVisible;if(state.background)state.background.enabled=state.scanVisible;$('toggle-background').setAttribute('aria-pressed',String(state.scanVisible));$('toggle-background').textContent=text(state.scanVisible?'Scan on':'Scan off',state.scanVisible?'扫描：开':'扫描：关');});
