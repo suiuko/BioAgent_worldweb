@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
   <script src="assets/equipment.js" defer></script>
+  <script type="module" src="assets/instruments.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,34 +74,73 @@
         <div class="equipment-top">
           <div>
             <span class="section-kicker" data-en="ASSET LIBRARY" data-zh="设备资源库">ASSET LIBRARY</span>
-            <h2 id="equipment-title" data-en="Synthetic models" data-zh="合成示意模型">Synthetic models</h2>
+            <h2 id="equipment-title" data-en="3D model library" data-zh="三维模型库">3D model library</h2>
           </div>
-          <span class="concept-count" data-en="32 objects · 4 collections" data-zh="32 件模型 · 4 个分类">32 objects · 4 collections</span>
+          <div class="library-switch" role="group" aria-labelledby="equipment-title">
+            <button type="button" aria-controls="instrument-library" aria-pressed="true" data-en="LabDojo instruments · 12" data-zh="LabDojo 仪器 · 12">LabDojo instruments · 12</button>
+            <button type="button" aria-controls="synthetic-library" aria-pressed="false" data-en="Synthetic models · 32" data-zh="合成示意 · 32">Synthetic models · 32</button>
+          </div>
         </div>
-        <p class="equipment-description" data-en="Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials." data-zh="可旋转查看模型和静态碰撞盒，或下载三维文件。几何与尺寸为示意，未计入论文实验。">Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials.</p>
-        <div id="concept-groups" role="group" aria-labelledby="equipment-title">
-          <button type="button" data-group="vessels" aria-pressed="true" data-en="Labware" data-zh="器皿与样品架">Labware</button>
-          <button type="button" data-group="observation" aria-pressed="false" data-en="Optics &amp; measurement" data-zh="光学与测量">Optics &amp; measurement</button>
-          <button type="button" data-group="instruments" aria-pressed="false" data-en="Instruments &amp; displays" data-zh="仪器与终端">Instruments &amp; displays</button>
-          <button type="button" data-group="workspace" aria-pressed="false" data-en="Workstations" data-zh="工位与收纳">Workstations</button>
-        </div>
-        <p id="concept-status" role="status"></p>
-        <button id="concept-retry" type="button" data-en="Try again" data-zh="重新加载" hidden>Try again</button>
-        <div id="concept-interface" hidden>
-          <div id="concept-picker"></div>
-          <div class="concept-inspector">
-            <canvas id="model-canvas" tabindex="0"></canvas>
-            <div class="concept-meta">
-              <div aria-live="polite"><h3 id="concept-name"></h3><p id="concept-stats"></p></div>
-              <div class="model-tools">
-                <button type="button" id="model-boxes" aria-pressed="false" data-en="Collision boxes" data-zh="碰撞盒">Collision boxes</button>
-                <button type="button" id="model-reset" data-en="Reset" data-zh="复位">Reset</button>
+        <div id="instrument-library">
+          <p class="equipment-description" data-en="Inspect models of commercial instruments from LabDojo and ChemLab-Assets. This collection is separate from our laboratory reconstruction and the paper’s experiments." data-zh="查看 LabDojo 与 ChemLab-Assets 提供的商用仪器外观模型。这组外部模型独立于上方的实景重建，未计入论文实验。">Inspect models of commercial instruments from LabDojo and ChemLab-Assets. This collection is separate from our laboratory reconstruction and the paper’s experiments.</p>
+          <div id="instrument-layout" hidden>
+            <div class="instrument-inspector">
+              <div class="instrument-display">
+                <div class="instrument-stage">
+                  <img id="instrument-poster" alt="">
+                  <canvas id="instrument-canvas" tabindex="0" aria-describedby="instrument-help"></canvas>
+                </div>
+                <span id="instrument-index"></span>
+                <div class="model-tools" id="instrument-tools" hidden>
+                  <button type="button" id="instrument-out">−</button>
+                  <button type="button" id="instrument-in">+</button>
+                  <button type="button" id="instrument-reset" data-en="Reset" data-zh="复位">Reset</button>
+                </div>
+                <p id="instrument-help" role="status"></p>
+              </div>
+              <div class="instrument-caption">
+                <div aria-live="polite"><h3 id="instrument-name"></h3><p id="instrument-type"></p></div>
+                <div class="model-tools">
+                  <button type="button" id="instrument-prev">←</button>
+                  <button type="button" id="instrument-next">→</button>
+                </div>
               </div>
             </div>
-            <div class="concept-files">
-              <p data-en="Drag or use arrow keys to rotate." data-zh="拖动或按方向键旋转。">Drag or use arrow keys to rotate.</p>
-              <a id="concept-glb" download>GLB ↓</a>
-              <a id="concept-usdc" download>USD ↓</a>
+            <div id="instrument-picker" role="group" aria-labelledby="equipment-title"></div>
+          </div>
+          <p id="instrument-status" role="status" data-en="Loading instruments…" data-zh="正在加载仪器…">Loading instruments…</p>
+          <button type="button" id="instrument-retry" hidden data-en="Retry" data-zh="重试">Retry</button>
+          <div class="instrument-credits">
+            <p><a href="https://labdojo.github.io/?lang=zh" target="_blank" rel="noopener">LabDojo</a> · <a href="https://huggingface.co/datasets/MBZUAI/ChemLab-Assets" target="_blank" rel="noopener">ChemLab-Assets</a> © 2026 Zirui Song et al. (MBZUAI) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+            <div><a id="instrument-source" target="_blank" rel="noopener" data-en="Model source ↗" data-zh="模型来源 ↗" hidden>Model source ↗</a><a href="https://github.com/suiuko/BioAgent_worldweb/blob/main/assets/instruments/CREDITS.md" target="_blank" rel="noopener" data-en="Credits &amp; terms ↗" data-zh="署名与使用条款 ↗">Credits &amp; terms ↗</a></div>
+          </div>
+        </div>
+        <div id="synthetic-library" hidden>
+          <p class="equipment-description" data-en="Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials." data-zh="可旋转查看模型和静态碰撞盒，或下载三维文件。几何与尺寸为示意，未计入论文实验。">Explore individual 3D models and their collision boxes. Geometry and dimensions are illustrative. These objects were excluded from the reported trials.</p>
+          <div id="concept-groups" role="group" aria-labelledby="equipment-title">
+            <button type="button" data-group="vessels" aria-pressed="true" data-en="Labware" data-zh="器皿与样品架">Labware</button>
+            <button type="button" data-group="observation" aria-pressed="false" data-en="Optics &amp; measurement" data-zh="光学与测量">Optics &amp; measurement</button>
+            <button type="button" data-group="instruments" aria-pressed="false" data-en="Instruments &amp; displays" data-zh="仪器与终端">Instruments &amp; displays</button>
+            <button type="button" data-group="workspace" aria-pressed="false" data-en="Workstations" data-zh="工位与收纳">Workstations</button>
+          </div>
+          <p id="concept-status" role="status"></p>
+          <button id="concept-retry" type="button" data-en="Try again" data-zh="重新加载" hidden>Try again</button>
+          <div id="concept-interface" hidden>
+            <div id="concept-picker"></div>
+            <div class="concept-inspector">
+              <canvas id="model-canvas" tabindex="0"></canvas>
+              <div class="concept-meta">
+                <div aria-live="polite"><h3 id="concept-name"></h3><p id="concept-stats"></p></div>
+                <div class="model-tools">
+                  <button type="button" id="model-boxes" aria-pressed="false" data-en="Collision boxes" data-zh="碰撞盒">Collision boxes</button>
+                  <button type="button" id="model-reset" data-en="Reset" data-zh="复位">Reset</button>
+                </div>
+              </div>
+              <div class="concept-files">
+                <p data-en="Drag or use arrow keys to rotate." data-zh="拖动或按方向键旋转。">Drag or use arrow keys to rotate.</p>
+                <a id="concept-glb" download>GLB ↓</a>
+                <a id="concept-usdc" download>USD ↓</a>
+              </div>
             </div>
           </div>
         </div>

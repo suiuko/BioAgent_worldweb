@@ -18,6 +18,9 @@ if (/Stanford|Caltech|Movement Lab/.test(html)) errors.push('Unexpected referenc
 execFileSync(process.execPath, ['--check', 'app.js']);
 execFileSync(process.execPath, ['--check', 'assets/equipment.js']);
 execFileSync(process.execPath, ['scripts/check-equipment.mjs'], {stdio:'inherit'});
+execFileSync(process.execPath, ['--check', 'assets/instruments.mjs']);
+execFileSync(process.execPath, ['--check', 'assets/instrument-viewer.mjs']);
+execFileSync(process.execPath, ['scripts/check-instruments.mjs'], {stdio:'inherit'});
 execFileSync(process.execPath, ['--check', 'scene/viewer.mjs']);
 execFileSync(process.execPath, ['--check', 'scene/math.mjs']);
 execFileSync(process.execPath, ['scripts/check-scene.mjs'], {stdio:'inherit'});

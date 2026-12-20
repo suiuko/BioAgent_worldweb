@@ -86,3 +86,57 @@
   #model-canvas{height:235px}
   .concept-files{gap:10px}
 }
+
+/* External instrument collection */
+.library-switch{display:flex;padding:4px;gap:3px;background:var(--wash);border-radius:10px}
+.library-switch button{border-color:transparent;font-size:14px}
+.library-switch button[aria-pressed=true]{background:var(--green-dark);color:white}
+#instrument-layout{display:grid;grid-template-columns:1fr 1.04fr;gap:24px}
+.instrument-inspector{display:flex;flex-direction:column;min-width:0}
+.instrument-display{position:relative;isolation:isolate;flex:1;min-height:370px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse at 45% 32%,#fcfdfb 10%,#ecf1ea 80%,#e4ebe3)}
+.instrument-stage{position:absolute;inset:22px 0 34px}
+.instrument-stage :is(img,canvas){width:100%;height:100%;position:absolute;inset:0;display:block;object-fit:contain;filter:drop-shadow(2px 12px 9px #203e3221)}
+#instrument-canvas{cursor:grab;touch-action:none}
+#instrument-canvas:active{cursor:grabbing}
+#instrument-canvas:not([data-ready]){visibility:hidden}
+#instrument-index{position:absolute;top:20px;left:20px;font:12px/1.5 ui-monospace,monospace;letter-spacing:.095em;color:var(--green-dark)}
+#instrument-tools{position:absolute;top:12px;right:12px;gap:4px}
+#instrument-tools button,.instrument-caption button{padding:0 10px;min-width:34px;height:34px;background:#ffffffd9}
+#instrument-in,#instrument-out,.instrument-caption button{font-size:17px}
+#instrument-help{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;font-size:12px;pointer-events:none}
+.instrument-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 0 2px}
+.instrument-caption .model-tools{flex-wrap:nowrap}
+#instrument-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#instrument-picker button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-width:0;padding:5px 3px 11px;color:var(--ink);background:#fbfcfa;font-weight:550;font-size:12px}
+#instrument-picker button[aria-pressed=true]{background:#eaf1e8;border-color:var(--green);box-shadow:inset 0 0 0 .5px var(--green);color:var(--green-dark)}
+#instrument-picker button:hover{background:var(--wash)}
+#instrument-picker img{display:block;width:100%;max-width:138px;aspect-ratio:1.3;filter:drop-shadow(0 4px 3px #25473719)}
+.instrument-credits{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.instrument-credits,.instrument-credits p{font-size:12px}
+.instrument-credits div{display:flex;gap:18px}
+.instrument-credits a{font-weight:600;color:var(--green-dark)}
+.instrument-credits a:hover{text-decoration:underline}
+@media(max-width:1030px){
+  #instrument-layout{gap:15px;grid-template-columns:1fr 1fr}
+  #instrument-picker{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #instrument-picker img{max-width:111px}
+}
+@media(max-width:760px){
+  #instrument-layout{grid-template-columns:1fr;gap:14px}
+  .instrument-display{min-height:clamp(280px,72vw,355px)}
+  .instrument-caption{padding-top:12px}
+  #instrument-name{font-size:17px}
+  #instrument-type{font-size:13px}
+  #instrument-index{top:16px;left:13px;font-size:11px}
+  #instrument-tools{top:7px;right:7px}
+  #instrument-tools button{min-width:30px;height:30px;padding:0 8px}
+  .library-switch{width:100%;margin-top:8px}
+  .library-switch button{flex:1;font-size:12px;padding:10px 2px}
+  #instrument-picker{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  #instrument-picker button{font-size:11px;line-height:1.2;padding:4px 2px 8px;gap:2px}
+  #instrument-picker img{max-width:98px}
+}
+@media(max-width:455px){
+  #instrument-picker{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #instrument-picker img{max-width:82px}
+}

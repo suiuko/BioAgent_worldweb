@@ -17,9 +17,15 @@ node scripts/serve.mjs --dist
 
 The build writes a fresh `dist/` directory. GitHub Actions validates and deploys this directory to GitHub Pages on pushes to `main`. The Sites identity in `.openai/hosting.json` is preserved for the existing private preview.
 
-## Synthetic model library
+## Model library
 
-Immediately below the inline laboratory, four collections present 32 synthetic models. Each collection loads on demand. A triangle renderer displays the preview and optional collision boxes. The original GLB and static USD downloads are byte-checked against the BioagentNav export. These illustrations are independent of the registered laboratory scene and the manuscript trials.
+The first collection below the 3D laboratory displays 12 instrument models from LabDojo and ChemLab-Assets under **CC BY-NC 4.0**. See [full attribution, source revisions and terms](assets/instruments/CREDITS.md). This educational gallery is separate from the measured scene, simulation data and reported trials. The viewer uses the site's vendored PlayCanvas module. It loads one GLB at a time and shows a locally rendered WebP if 3D is unavailable.
+
+The catalog records names, viewing angles, digests, original Git blob IDs and ChemLab-Assets paths. Camera orientation is applied only at render time. Run `node scripts/check-instruments.mjs` to verify files against the catalog and check credit links.
+
+### Synthetic models
+
+The second tab presents 32 synthetic models in four collections. Each collection loads on demand. A triangle renderer displays the preview and optional collision boxes. The original GLB and static USD downloads are byte-checked against the BioagentNav export. These illustrations are independent of the registered laboratory scene and the manuscript trials.
 
 To refresh the library from a local synthetic equipment export, run `node scripts/import-concepts.mjs /path/to/equipment-export` followed by `node scripts/check.mjs`. The importer copies only named synthetic assets. It never imports reference figures, logs or the research folder.
 

@@ -254,7 +254,17 @@ async function initialize(){
     const fill=new pc.Entity('FillLight');fill.addComponent('light',{type:'directional',intensity:.8,castShadows:false});fill.setEulerAngles(50,-70,0);app.root.addChild(fill);
     state.picker=new pc.Picker(app,1,1,true);
     const resize=()=>{const rect=viewport.getBoundingClientRect();app.resizeCanvas(rect.width,rect.height);canvas.style.width='100%';canvas.style.height='100%';};new ResizeObserver(resize).observe(viewport);resize();
-    setPreset(scene.initial_view);app.on('update',()=>{drawSelection();renderBubble();});app.start();installControls();
+    // The adjacent instrument gallery has its own WebGL context. Stop drawing
+    // the embedded lab while its viewport is offscreen, preserving the camera.
+    if (embedded && 'IntersectionObserver' in window) {
+      const visibility = new IntersectionObserver(([entry]) => {
+        app.autoRender = entry.isIntersecting && entry.intersectionRatio >= .05;
+      }, {threshold: [0, .05]});
+      visibility.observe(viewport);
+    }
+    setPreset(scene.initial_view);
+    app.on('update',()=>{if(app.autoRender){drawSelection();renderBubble();}});
+    app.start();installControls();
     state.total=2+scene.assets.reduce((count,asset)=>count+Object.keys(asset.files).length,0);$('loading-progress').max=state.total;
     // Both world resources are already metric Y-up; the root remains identity.
     await safeLoad(text('Room scan','实验室扫描'),'gsplat',scene.background_sog,app.root,null);

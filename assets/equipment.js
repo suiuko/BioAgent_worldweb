@@ -183,6 +183,6 @@ if('IntersectionObserver' in window){
     observer.disconnect();
     if(!request) selectGroup(group);
   },{rootMargin:'350px'});
-  observer.observe($('assets'));
+  observer.observe($('synthetic-library'));
 }else selectGroup(group);
 })();

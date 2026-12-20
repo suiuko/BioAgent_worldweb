@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+
+const base = 'assets/instruments/';
+const read = file => readFileSync(base + file);
+const {license, labdojo, chemlab, items} = JSON.parse(read('catalog.json'));
+const credits = read('CREDITS.md').toString();
+const scene = JSON.parse(readFileSync('scene/data/scene-20261116.json'));
+const html = readFileSync('index.html', 'utf8');
+assert.equal(license, 'CC-BY-NC-4.0');
+assert.match(credits, /creativecommons\.org\/licenses\/by-nc\/4\.0\//);
+assert.match(html, /aria-controls="instrument-library" aria-pressed="true"/);
+assert.match(html, /id="synthetic-library" hidden/);
+assert(html.includes('CC BY-NC 4.0'));
+assert.equal(items.length, 12);
+assert.equal(new Set(items.map(item => item.id)).size, items.length);
+assert.equal(new Set(items.map(item => item.sha256)).size, items.length);
+assert.equal(readdirSync(base).length, 2 * items.length + 2);
+for (const item of items) {
+  const {id, name, short, en, zh, sha256, blob, chem, meshes} = item;
+  assert(/^[a-z0-9_]+$/.test(id) && name && short && en && zh);
+  assert(Number.isFinite(item.yaw) && Number.isFinite(item.pitch));
+  assert(!scene.assets.some(record => record.id === id), 'External model in registered scene');
+  assert(credits.includes(labdojo + '/labdojo/panel/models/' + id + '.glb'));
+  assert(chem.endsWith('/' + id) && credits.includes(chemlab + '/' + chem));
+  const glb = read(id + '.glb'), webp = read(id + '.webp');
+  assert.equal(createHash('sha256').update(glb).digest('hex'), sha256);
+  assert.equal(createHash('sha1').update('blob ' + glb.length + '\0').update(glb).digest('hex'), blob);
+  assert.equal(glb.toString('ascii', 0, 4), 'glTF');
+  assert.equal(glb.readUInt32LE(4), 2);
+  assert.equal(glb.readUInt32LE(8), glb.length);
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)));
+  assert.equal(json.meshes.length, meshes);
+  assert(!json.animations?.length);
+  assert([...json.buffers, ...(json.images || [])].every(res => !res.uri));
+  assert.equal(webp.toString('ascii', 8, 12), 'WEBP');
+  assert.equal(webp.readUInt32LE(4) + 8, webp.length);
+}
+console.log('Verified', items.length, 'external GLBs, upstream blob IDs, local previews and attribution.');
