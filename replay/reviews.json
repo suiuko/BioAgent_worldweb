@@ -1,0 +1,622 @@
+{
+  "schema": 1,
+  "source": "2a1f208c74b85caf7c73972e43d00d3a9e004bbf8b7b11308947f88a61b01c6e",
+  "model": "gpt-5.4-mini",
+  "reviews": [
+    {
+      "window": 4,
+      "task": "请一名专员只核对角色3在每个窗口的状态和完成数。按窗口列出四条记录，明确哪些窗口有活动且该角色完成数为零。",
+      "events": [
+        {
+          "seq": 1,
+          "ms": 73,
+          "kind": "begin",
+          "job": "main",
+          "text": "主 Agent 正在根据任务和 12 条匿名事件设计分工。",
+          "en": "The lead receives 12 anonymous status records and chooses its team."
+        },
+        {
+          "seq": 2,
+          "ms": 2500,
+          "kind": "plan",
+          "job": "main",
+          "text": "仅需核对角色3各窗口状态与完成数，并标出活动但完成为零的窗口。",
+          "en": "Review each D3 record, then pass the result to a second reviewer."
+        },
+        {
+          "seq": 3,
+          "ms": 2500,
+          "kind": "assign",
+          "job": "a1",
+          "name": "角色3核对",
+          "text": "逐窗检查角色3的status与count，标明observed/quiet及完成数",
+          "after": [],
+          "en": "Review D3 activity and completions, one window at a time.",
+          "nameEn": "D3 coverage"
+        },
+        {
+          "seq": 4,
+          "ms": 2500,
+          "kind": "assign",
+          "job": "a2",
+          "name": "零完成汇总",
+          "text": "汇总哪些窗口存在活动且角色3完成数为零，并区分事件号与窗口号",
+          "after": [
+            "a1"
+          ],
+          "en": "Identify windows where D3 was active but recorded no completion.",
+          "nameEn": "Zero counts"
+        },
+        {
+          "seq": 5,
+          "ms": 2500,
+          "kind": "start",
+          "job": "a1",
+          "text": "逐窗检查角色3的status与count，标明observed/quiet及完成数",
+          "en": "Review D3 activity and completions, one window at a time."
+        },
+        {
+          "seq": 6,
+          "ms": 4580,
+          "kind": "reply",
+          "job": "a1",
+          "report": {
+            "text": "按窗口核对角色3：窗1=observed、完成0；窗2=observed、完成1；窗3=quiet、完成0；窗4=observed、完成0。窗口1和4有活动且完成数为零。",
+            "hits": [
+              2,
+              5,
+              8,
+              11
+            ]
+          },
+          "en": "D3 was active with zero completions in W1 and W4, active with one in W2, and quiet in W3."
+        },
+        {
+          "seq": 7,
+          "ms": 4580,
+          "kind": "handoff",
+          "job": "a2",
+          "source": "a1",
+          "text": "按窗口核对角色3：窗1=observed、完成0；窗2=observed、完成1；窗3=quiet、完成0；窗4=observed、完成0。窗口1和4有活动且完成数为零。",
+          "en": "D3 was active with zero completions in W1 and W4, active with one in W2, and quiet in W3."
+        },
+        {
+          "seq": 8,
+          "ms": 4580,
+          "kind": "start",
+          "job": "a2",
+          "text": "汇总哪些窗口存在活动且角色3完成数为零，并区分事件号与窗口号",
+          "en": "Identify windows where D3 was active but recorded no completion."
+        },
+        {
+          "seq": 9,
+          "ms": 6631,
+          "kind": "reply",
+          "job": "a2",
+          "report": {
+            "text": "窗1和窗4：角色3为observed且完成数为0；窗2完成数为1；窗3为quiet。仅这两个窗口同时有活动且零完成。",
+            "hits": [
+              2,
+              5,
+              8,
+              11
+            ]
+          },
+          "en": "Only W1 and W4 meet both conditions."
+        },
+        {
+          "seq": 10,
+          "ms": 6631,
+          "kind": "merge",
+          "job": "main",
+          "text": "主 Agent 正在汇总各角色的证据和结论。",
+          "en": "The lead compares the reports and assembles the evidence."
+        },
+        {
+          "seq": 11,
+          "ms": 10126,
+          "kind": "done",
+          "job": "main",
+          "report": {
+            "text": "角色3核对有误：窗2记录为 observed、完成1，不是零；窗1=observed/0，窗3=quiet/0，窗4=observed/0。仅窗1和窗4符合“有活动且完成数为零”。缺少结果：无。",
+            "hits": [
+              2,
+              5,
+              8,
+              11
+            ],
+            "count": 2,
+            "failures": 0
+          },
+          "en": "D3 was active with no completion in W1 and W4. W2 had one completion. W3 had no activity."
+        }
+      ],
+      "taskEn": "Check all four windows for D3 activity with no completion."
+    },
+    {
+      "window": 8,
+      "task": "分别并行核对两件事：角色1有完成记录的窗口，以及角色2首次出现完成记录的窗口。各举证后由主审对照两份报告。",
+      "events": [
+        {
+          "seq": 1,
+          "ms": 0,
+          "kind": "begin",
+          "job": "main",
+          "text": "主 Agent 正在根据任务和 24 条匿名事件设计分工。",
+          "en": "The lead receives 24 anonymous status records and chooses its team."
+        },
+        {
+          "seq": 2,
+          "ms": 3586,
+          "kind": "plan",
+          "job": "main",
+          "text": "分两路核对：角色1完成窗口、角色2首次完成窗口；主审再对照一致性。",
+          "en": "Check the D1 and D2 records in parallel and send both findings for comparison."
+        },
+        {
+          "seq": 3,
+          "ms": 3586,
+          "kind": "assign",
+          "job": "a1",
+          "name": "角色1核对",
+          "text": "列出角色1 count>0 的窗口及对应事件号，标明是否存在零完成但 observed 的记录。",
+          "after": [],
+          "en": "Find the windows with D1 completions and any activity with zero completions.",
+          "nameEn": "D1 counts"
+        },
+        {
+          "seq": 4,
+          "ms": 3586,
+          "kind": "assign",
+          "job": "a2",
+          "name": "角色2首现",
+          "text": "找出角色2首次出现 count>0 的窗口与事件号，并核对前序窗口是否为 quiet 或零完成。",
+          "after": [],
+          "en": "Locate the first D2 completion and check the preceding windows.",
+          "nameEn": "D2 first event"
+        },
+        {
+          "seq": 5,
+          "ms": 3586,
+          "kind": "assign",
+          "job": "a3",
+          "name": "主审对照",
+          "text": "对照两份结论，检查窗口号/事件号是否混淆及元数据是否有矛盾。",
+          "after": [
+            "a1",
+            "a2"
+          ],
+          "en": "Compare the two reports and check window and record numbers.",
+          "nameEn": "Comparison"
+        },
+        {
+          "seq": 6,
+          "ms": 3587,
+          "kind": "start",
+          "job": "a1",
+          "text": "列出角色1 count>0 的窗口及对应事件号，标明是否存在零完成但 observed 的记录。",
+          "en": "Find the windows with D1 completions and any activity with zero completions."
+        },
+        {
+          "seq": 7,
+          "ms": 3587,
+          "kind": "start",
+          "job": "a2",
+          "text": "找出角色2首次出现 count>0 的窗口与事件号，并核对前序窗口是否为 quiet 或零完成。",
+          "en": "Locate the first D2 completion and check the preceding windows."
+        },
+        {
+          "seq": 8,
+          "ms": 5918,
+          "kind": "reply",
+          "job": "a1",
+          "report": {
+            "text": "角色1有完成记录的窗口：1(事件1)、3(事件7)、4(事件10)、5(事件13)、6(事件16)、7(事件19)、8(事件22)；无零完成但observed的角色1记录。角色2首次出现完成记录的窗口为3(事件8)。",
+            "hits": [
+              0,
+              6,
+              9,
+              12,
+              15,
+              18,
+              21,
+              7
+            ]
+          },
+          "en": "D1 has completions in W1 and W3–W8. D2 first completes in W3."
+        },
+        {
+          "seq": 9,
+          "ms": 6111,
+          "kind": "reply",
+          "job": "a2",
+          "report": {
+            "text": "主审结论：角色2首次出现完成记录在窗口3，对应事件8；其前序窗口1、2中角色2为 quiet 且 count=0，未见更早完成记录。",
+            "hits": [
+              1,
+              4,
+              7
+            ]
+          },
+          "en": "D2 first completes in W3, record 8. It was quiet in W1 and W2."
+        },
+        {
+          "seq": 10,
+          "ms": 6112,
+          "kind": "handoff",
+          "job": "a3",
+          "source": "a1",
+          "text": "角色1有完成记录的窗口：1(事件1)、3(事件7)、4(事件10)、5(事件13)、6(事件16)、7(事件19)、8(事件22)；无零完成但observed的角色1记录。角色2首次出现完成记录的窗口为3(事件8)。",
+          "en": "D1 has completions in W1 and W3–W8. D2 first completes in W3."
+        },
+        {
+          "seq": 11,
+          "ms": 6112,
+          "kind": "handoff",
+          "job": "a3",
+          "source": "a2",
+          "text": "主审结论：角色2首次出现完成记录在窗口3，对应事件8；其前序窗口1、2中角色2为 quiet 且 count=0，未见更早完成记录。",
+          "en": "D2 first completes in W3, record 8. It was quiet in W1 and W2."
+        },
+        {
+          "seq": 12,
+          "ms": 6112,
+          "kind": "start",
+          "job": "a3",
+          "text": "对照两份结论，检查窗口号/事件号是否混淆及元数据是否有矛盾。",
+          "en": "Compare the two reports and check window and record numbers."
+        },
+        {
+          "seq": 13,
+          "ms": 8172,
+          "kind": "reply",
+          "job": "a3",
+          "report": {
+            "text": "两份结论一致：角色1有完成记录的窗口为1、3、4、5、6、7、8；角色2首次完成记录在窗口3。未见窗口号/事件号混淆或元数据矛盾。",
+            "hits": [
+              0,
+              6,
+              9,
+              12,
+              15,
+              18,
+              21,
+              7,
+              1,
+              4
+            ]
+          },
+          "en": "Both reports agree on the windows and record numbers."
+        },
+        {
+          "seq": 14,
+          "ms": 8172,
+          "kind": "merge",
+          "job": "main",
+          "text": "主 Agent 正在汇总各角色的证据和结论。",
+          "en": "The lead compares the reports and assembles the evidence."
+        },
+        {
+          "seq": 15,
+          "ms": 12326,
+          "kind": "done",
+          "job": "main",
+          "report": {
+            "text": "结论一致：角色1有完成记录的窗口为1、3、4、5、6、7、8（事件1/7/10/13/16/19/22）；角色2首次出现完成记录在窗口3（事件8）。未见窗口号/事件号混淆。",
+            "hits": [
+              0,
+              6,
+              9,
+              12,
+              15,
+              18,
+              21,
+              7
+            ],
+            "count": 3,
+            "failures": 0
+          },
+          "en": "D1 recorded completions in W1 and W3–W8. D2 recorded its first completion in W3."
+        }
+      ],
+      "taskEn": "Find the windows with D1 completions and the first D2 completion. Compare the reports."
+    },
+    {
+      "window": 12,
+      "task": "请并行核对两列不同的记录：角色2只看count是否大于零，角色3只看status是否为observed（忽略count，可以为零）。请另设一名综合审阅员，在收到两份报告后指出两者重叠的窗口。每份结论引用对应事件。",
+      "events": [
+        {
+          "seq": 1,
+          "ms": 70,
+          "kind": "begin",
+          "job": "main",
+          "text": "主 Agent 正在根据任务和 36 条匿名事件设计分工。",
+          "en": "The lead receives 36 anonymous status records and chooses its team."
+        },
+        {
+          "seq": 2,
+          "ms": 2791,
+          "kind": "plan",
+          "job": "main",
+          "text": "需并行核对角色2/3并由综合审阅员比对重叠窗口。",
+          "en": "Review D2 completion counts and D3 activity in parallel. A third reviewer will compare the results."
+        },
+        {
+          "seq": 3,
+          "ms": 2791,
+          "kind": "assign",
+          "job": "a1",
+          "name": "计数核对",
+          "text": "只审角色2：count>0 的窗口与对应事件号",
+          "after": [],
+          "en": "Identify D2 records with a positive completion count.",
+          "nameEn": "D2 counts"
+        },
+        {
+          "seq": 4,
+          "ms": 2791,
+          "kind": "assign",
+          "job": "a2",
+          "name": "状态核对",
+          "text": "只审角色3：status=observed 的窗口与对应事件号",
+          "after": [],
+          "en": "Find the D3 windows marked observed, regardless of the number of completions.",
+          "nameEn": "D3 activity"
+        },
+        {
+          "seq": 5,
+          "ms": 2791,
+          "kind": "assign",
+          "job": "a3",
+          "name": "重叠比对",
+          "text": "在前两份结果基础上指出两者重叠窗口并引用事件号",
+          "after": [
+            "a1",
+            "a2"
+          ],
+          "en": "Compare the two reports and cite the matching records.",
+          "nameEn": "Overlap"
+        },
+        {
+          "seq": 6,
+          "ms": 2792,
+          "kind": "start",
+          "job": "a1",
+          "text": "只审角色2：count>0 的窗口与对应事件号",
+          "en": "Identify D2 records with a positive completion count."
+        },
+        {
+          "seq": 7,
+          "ms": 2793,
+          "kind": "start",
+          "job": "a2",
+          "text": "只审角色3：status=observed 的窗口与对应事件号",
+          "en": "Find the D3 windows marked observed, regardless of the number of completions."
+        },
+        {
+          "seq": 8,
+          "ms": 4936,
+          "kind": "reply",
+          "job": "a1",
+          "report": {
+            "text": "角色2计数>0对应窗口3,4,6,7,9,10,12；角色3为observed对应窗口1,2,4,5,7,8,11,12。若做综合对照，交集=[4,7,12]。",
+            "hits": [
+              7,
+              10,
+              16,
+              19,
+              25,
+              28,
+              34,
+              2,
+              5,
+              11,
+              14,
+              20
+            ]
+          },
+          "en": "D2 has completions in W3, 4, 6, 7, 9, 10 and 12. The overlap with D3 activity is W4, 7 and 12."
+        },
+        {
+          "seq": 9,
+          "ms": 5092,
+          "kind": "reply",
+          "job": "a2",
+          "report": {
+            "text": "角色3 observed 窗口=1,2,3,4,6,7,8,11,12；对应事件号=3,6,9,12,18,21,24,33,36。与角色2 completed 窗口=3,4,6,7,9,10,12 的交集为[3,4,6,7,12]。",
+            "hits": [
+              2,
+              5,
+              8,
+              11,
+              17,
+              20,
+              23,
+              32,
+              35,
+              7,
+              9,
+              16
+            ]
+          },
+          "en": "This preliminary report includes W3 and W6 in the overlap. It conflicts with the D3 activity records."
+        },
+        {
+          "seq": 10,
+          "ms": 5092,
+          "kind": "handoff",
+          "job": "a3",
+          "source": "a1",
+          "text": "角色2计数>0对应窗口3,4,6,7,9,10,12；角色3为observed对应窗口1,2,4,5,7,8,11,12。若做综合对照，交集=[4,7,12]。",
+          "en": "D2 has completions in W3, 4, 6, 7, 9, 10 and 12. The overlap with D3 activity is W4, 7 and 12."
+        },
+        {
+          "seq": 11,
+          "ms": 5092,
+          "kind": "handoff",
+          "job": "a3",
+          "source": "a2",
+          "text": "角色3 observed 窗口=1,2,3,4,6,7,8,11,12；对应事件号=3,6,9,12,18,21,24,33,36。与角色2 completed 窗口=3,4,6,7,9,10,12 的交集为[3,4,6,7,12]。",
+          "en": "This preliminary report includes W3 and W6 in the overlap. It conflicts with the D3 activity records."
+        },
+        {
+          "seq": 12,
+          "ms": 5092,
+          "kind": "start",
+          "job": "a3",
+          "text": "在前两份结果基础上指出两者重叠窗口并引用事件号",
+          "en": "Compare the two reports and cite the matching records."
+        },
+        {
+          "seq": 13,
+          "ms": 7257,
+          "kind": "reply",
+          "job": "a3",
+          "report": {
+            "text": "两份报告交集不一致：基于给定投影，角色3 observed 窗口为[1,2,3,4,6,7,8,11,12]，角色2 completed 窗口为[3,4,6,7,9,10,12]；重叠应为[3,4,6,7,12]。",
+            "hits": [
+              1,
+              2,
+              5,
+              7,
+              8,
+              9,
+              10,
+              11,
+              16,
+              19,
+              25,
+              28
+            ]
+          },
+          "en": "The two reports disagree. This preliminary comparison proposes W3, 4, 6, 7 and 12."
+        },
+        {
+          "seq": 14,
+          "ms": 7257,
+          "kind": "merge",
+          "job": "main",
+          "text": "主 Agent 正在汇总各角色的证据和结论。",
+          "en": "The lead compares the reports and assembles the evidence."
+        },
+        {
+          "seq": 15,
+          "ms": 12674,
+          "kind": "replan",
+          "job": "main",
+          "text": "主 Agent 根据首轮回传追加核对。",
+          "en": "The overlap failed a programmatic check. The coordinator requests an additional review."
+        },
+        {
+          "seq": 16,
+          "ms": 12674,
+          "kind": "assign",
+          "job": "a4",
+          "name": "交集复核",
+          "text": "前一轮交集未通过程序复核。根据原始事件逐个复核角色2完成数大于零且角色3为observed的窗口。",
+          "after": [
+            "a1",
+            "a2",
+            "a3"
+          ],
+          "en": "The proposed overlap failed the source check. Recalculate using D2 counts and D3 activity.",
+          "nameEn": "Recheck"
+        },
+        {
+          "seq": 17,
+          "ms": 12674,
+          "kind": "handoff",
+          "job": "a4",
+          "source": "a1",
+          "text": "角色2计数>0对应窗口3,4,6,7,9,10,12；角色3为observed对应窗口1,2,4,5,7,8,11,12。若做综合对照，交集=[4,7,12]。",
+          "en": "D2 has completions in W3, 4, 6, 7, 9, 10 and 12. The overlap with D3 activity is W4, 7 and 12."
+        },
+        {
+          "seq": 18,
+          "ms": 12674,
+          "kind": "handoff",
+          "job": "a4",
+          "source": "a2",
+          "text": "角色3 observed 窗口=1,2,3,4,6,7,8,11,12；对应事件号=3,6,9,12,18,21,24,33,36。与角色2 completed 窗口=3,4,6,7,9,10,12 的交集为[3,4,6,7,12]。",
+          "en": "This preliminary report includes W3 and W6 in the overlap. It conflicts with the D3 activity records."
+        },
+        {
+          "seq": 19,
+          "ms": 12674,
+          "kind": "handoff",
+          "job": "a4",
+          "source": "a3",
+          "text": "两份报告交集不一致：基于给定投影，角色3 observed 窗口为[1,2,3,4,6,7,8,11,12]，角色2 completed 窗口为[3,4,6,7,9,10,12]；重叠应为[3,4,6,7,12]。",
+          "en": "The two reports disagree. This preliminary comparison proposes W3, 4, 6, 7 and 12."
+        },
+        {
+          "seq": 20,
+          "ms": 12674,
+          "kind": "start",
+          "job": "a4",
+          "text": "前一轮交集未通过程序复核。根据原始事件逐个复核角色2完成数大于零且角色3为observed的窗口。",
+          "en": "The proposed overlap failed the source check. Recalculate using D2 counts and D3 activity."
+        },
+        {
+          "seq": 21,
+          "ms": 16044,
+          "kind": "reply",
+          "job": "a4",
+          "report": {
+            "text": "复核结果：角色2完成窗=3,4,6,7,9,10,12；角色3观测窗=1,2,4,5,7,8,11,12。综合交集=[4,7,12]。checked_windows仅含4,7,12，和交集一致，无差异。",
+            "hits": [
+              7,
+              10,
+              16,
+              19,
+              25,
+              28,
+              34,
+              2,
+              5,
+              11,
+              14,
+              20
+            ]
+          },
+          "en": "Rechecking D3 activity against the source confirms W4, W7 and W12. W3 and W6 do not meet both conditions."
+        },
+        {
+          "seq": 22,
+          "ms": 16044,
+          "kind": "merge",
+          "job": "main",
+          "text": "主 Agent 正在汇总各角色的证据和结论。",
+          "en": "The lead compares the reports and assembles the evidence."
+        },
+        {
+          "seq": 23,
+          "ms": 18333,
+          "kind": "done",
+          "job": "main",
+          "report": {
+            "text": "核对结果：角色2 completed 窗口=3,4,6,7,9,10,12；角色3 observed 窗口=1,2,4,5,7,8,11,12。两者重叠交集=[4,7,12]。报告中有不一致：事件6/9/12/15/18/21/24/33/36所述角色3观测窗与给定投影不一致；checked_windows=[4,7,12]与交集一致，无差异。",
+            "hits": [
+              5,
+              8,
+              11,
+              14,
+              17,
+              20,
+              23,
+              32,
+              35,
+              7,
+              10,
+              16
+            ],
+            "count": 4,
+            "failures": 0
+          },
+          "en": "The verified overlap is W4, W7 and W12. The earlier D3 report was inconsistent with the source."
+        }
+      ],
+      "taskEn": "Which windows have both a D2 completion and D3 activity? Check the two conditions independently."
+    }
+  ]
+}

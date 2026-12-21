@@ -158,3 +158,11 @@
   #instrument-clear{padding:6px;text-align:left;justify-self:start}
   #instrument-place{width:100%}
 }
+
+.review-entry{display:flex;align-items:center;justify-content:space-between;gap:20px;text-decoration:none;margin:26px 0 16px;border:1px solid #c9ddcd;border-radius:16px;background:#eef5eb;padding:23px 26px;color:#1c4234}
+.review-entry span{display:block;font:600 10px/1.6 monospace;letter-spacing:.15em;color:#387259}
+.review-entry strong{display:block;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.03em;line-height:1.35;margin:5px 0}
+.review-entry p{font-size:14px;line-height:1.55;margin:0;color:#4d695d}
+.review-entry b{flex:none;font-size:14px;padding:12px 18px;border-radius:9px;background:#24543f;color:white}
+.review-entry:hover b,.review-entry:focus-visible b{background:#123f2b}
+@media(max-width:670px){.review-entry{flex-direction:column;align-items:flex-start;padding:18px;gap:14px}}

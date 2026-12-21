@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "id": "foundry_optics",
+  "revision": "11295fd80ad61cb4b5f39b84a1b80f3fba6132f5",
+  "sourceSHA256": "7fe6286464ecf848f23d4b81e3a39ecadffc300aae7b31ceff8a5b84c9ed9661",
+  "sourceSteps": 179,
+  "stations": [
+    {
+      "ref": "rgb_imager",
+      "model": "rgb_imager"
+    },
+    {
+      "ref": "absorbance_reader",
+      "model": "bmg_clariostarplus_robot_tray"
+    },
+    {
+      "ref": "plate_shaker",
+      "model": "plate_shaker"
+    }
+  ],
+  "frames": [
+    {
+      "window": 1,
+      "through": 92.586,
+      "counts": [
+        9,
+        0,
+        0
+      ],
+      "active": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "window": 2,
+      "through": 185.172,
+      "counts": [
+        0,
+        0,
+        1
+      ],
+      "active": [
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "window": 3,
+      "through": 277.758,
+      "counts": [
+        16,
+        1,
+        0
+      ],
+      "active": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "window": 4,
+      "through": 370.344,
+      "counts": [
+        8,
+        1,
+        0
+      ],
+      "active": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "window": 5,
+      "through": 462.931,
+      "counts": [
+        1,
+        0,
+        1
+      ],
+      "active": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "window": 6,
+      "through": 555.517,
+      "counts": [
+        15,
+        2,
+        0
+      ],
+      "active": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "window": 7,
+      "through": 648.103,
+      "counts": [
+        8,
+        1,
+        0
+      ],
+      "active": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "window": 8,
+      "through": 740.689,
+      "counts": [
+        1,
+        0,
+        1
+      ],
+      "active": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "window": 9,
+      "through": 833.275,
+      "counts": [
+        15,
+        2,
+        0
+      ],
+      "active": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "window": 10,
+      "through": 925.861,
+      "counts": [
+        13,
+        2,
+        0
+      ],
+      "active": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "window": 11,
+      "through": 1018.447,
+      "counts": [
+        3,
+        0,
+        0
+      ],
+      "active": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "window": 12,
+      "through": 1111.033,
+      "counts": [
+        8,
+        1,
+        1
+      ],
+      "active": [
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

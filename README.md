@@ -73,3 +73,19 @@ The project owner supplied the displayed author order: Gaojing Zhang, Changwen C
 The original files remain outside the repository. Web encodings are below the 32 MiB per-file source hosting limit; resolution and full durations are preserved. Former demonstration and schematic placeholders have been replaced by the new recordings and manuscript figures.
 
 The geometric favicon and site styling are original to this website. Google Fonts supplies DM Sans and Manrope, with system-font fallbacks. No reference-site institution branding or media is used.
+
+## Synchronized lab replay
+
+Open [the review room](https://suiuko.github.io/BioAgent_worldweb/replay/) or visit `/replay/?lang=zh` after starting the bundled server. The room uses the existing scene and three catalog models. Selection travels both ways between a station card and its 3D marker. The display bench has illustrative dimensions and poses.
+
+The [pinned LabDojo optical recording](https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/labdojo/panel/data/public-replays/foundry_optics.json) is reduced to 12 equal windows. Each window has a simulation time, three activity flags and three completion counts. A record can overlap several windows and complete only once. Only the aggregate appears in the build. To reproduce it from the pinned input, run `python3 scripts/import-optics.py /path/to/foundry_optics.json` followed by `node scripts/check.mjs`. A change to the projection invalidates the saved review's SHA-256 binding.
+
+The recorded BioAgent run contains three independent reviews, each reading only the windows available at its checkpoint. The simulation clock holds at W04, W08 and W12. Review time is relative to each checkpoint. Chinese messages preserve the run and English summaries are condensed for display. The last checkpoint retains the disputed reports and the follow-up after a source check. This demonstration is separate from the paper's evaluation.
+
+The browser mode creates Web Workers on first activity and passes their reports to a comparison worker. It runs locally without an API account. In browsers with the File System Access API, select a local, append-only JSONL file to watch new summaries instead. Supply one newline-terminated object per window, numbered 1 to 12, with increasing `through` values in seconds. The arrays correspond to D1, D2 and D3 in that order. The file limit is 32 KiB. A minimal first line follows.
+
+```json
+{"window":1,"through":92.586,"counts":[9,0,0],"active":[true,false,true]}
+```
+
+The public build has no model credentials or control endpoints. A separate BioAgent loopback server can serve this build and stream new model review events to the same UI. Both the saved run and live view use the same cursor and graph reconstruction code.

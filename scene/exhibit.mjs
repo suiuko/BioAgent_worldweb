@@ -9,7 +9,11 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
   const url = file => new URL(file, base).href;
   const response = await fetch(url('catalog.json') + new URL(import.meta.url).search);
   if (!response.ok) throw new Error('Instrument catalog unavailable');
-  const {items} = await response.json();
+  const catalog = await response.json();
+  const monitor = document.body.classList.contains('optics-view');
+  const items = monitor ? ['rgb_imager','absorbance_reader','plate_shaker'].map(ref=>
+    catalog.items.find(model=>model.ref===ref)) : catalog.items;
+  let activity = [false, false, false];
   const {app, camera} = state;
   const canvas = $('lab-canvas');
   const records = new Map();
@@ -63,6 +67,7 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
   box(stage,0,-.022,0,1.56,.044,.565,top);
   box(stage,0,-.059,0,1.54,.032,.55,rim);
   for (const x of [-.725,.725]) for (const z of [-.22,.22]) box(stage,x,-.39,z,.049,.67,.049,leg);
+  const observedTile = monitor ? material('#72c8a6') : tile;
   // Soft contact shading on the display pad, with no change to the scan.
   const shade = document.createElement('canvas');
   shade.width = shade.height = 128;
@@ -152,6 +157,9 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
     }
     panel();
     markers();
+    if(monitor && slots.every(s=>s.status!=='loading')) {
+      parent.postMessage({type:'optics-ready',ok:slots.every(s=>s.status==='ready')},location.origin);
+    }
   }
   function createSlot(item,i) {
     const root = new pc.Entity('Display ' + item.short);
@@ -202,9 +210,9 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
     state.target.copy(stage.getPosition());
     state.target.y += .15;
     state.yaw = -Math.PI/4;
-    state.pitch = .485;
+    state.pitch = monitor ? .405 : .485;
     const aspect = canvas.clientWidth / Math.max(canvas.clientHeight,1);
-    state.distance = Math.max(1.13,1.74/aspect+.25);
+    state.distance = monitor ? Math.max(.92,1.57/aspect+.255) : Math.max(1.13,1.74/aspect+.25);
     state.preset = 'exhibit';
     canvas.dataset.view = 'exhibit';
     updateCamera(false);
@@ -298,8 +306,10 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
       const selected = s===chosen;
       for(const b of [s.marker,s.tab]) b.setAttribute('aria-pressed',String(selected));
       s.tab.dataset.status = s.status;
-      s.pad.render.meshInstances[0].material = selected ? selectedTile : tile;
-      s.marker.textContent = s.status === 'ready' ? s.item.short : s.status === 'loading' ? text('Loading…','加载中…') : text('Retry','重试');
+      const watched = activity[slots.indexOf(s)];
+      s.pad.render.meshInstances[0].material = selected ? selectedTile : watched ? observedTile : tile;
+      if(monitor) s.marker.dataset.observed = String(watched);
+      s.marker.textContent = s.status === 'ready' ? (monitor ? ('D'+(slots.indexOf(s)+1)+' · '+['Pico','CLARIOstar','BioShake'][slots.indexOf(s)]) : s.item.short) : s.status === 'loading' ? text('Loading…','加载中…') : text('Retry','重试');
     }
     byId('name').textContent = item.name;
     byId('type').textContent = status==='error' ? text('Model unavailable','模型加载失败') : label(item);
@@ -340,6 +350,12 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
   $('bench-focus').onclick = () => byId('focus').click();
   byId('retry').onclick = () => void load(current() || slots[0]);
   new ResizeObserver(()=>{if(active && state.preset==='exhibit')overview();}).observe(canvas);
+  function observe(flags,index) {
+    if(!monitor || !active || flags?.length!==3) return;
+    activity = flags.map(flag=>flag===true);
+    select(slots[index] ? idFor(slots[index].item) : null,'clock');
+    panel();
+  }
   translate();
-  return {open,close,overview,records,panel,markers,translate,get active(){return active;}};
+  return {open,close,overview,records,observe,panel,markers,translate,get active(){return active;}};
 }

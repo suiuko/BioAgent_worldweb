@@ -79,3 +79,15 @@
   #exhibit-overlay:has(#bench-selection:not([hidden]))>span{display:none}
   #bench-selection{max-width:calc(100% - 24px);right:12px;top:12px}
 }
+
+/* Compact synchronized view. Selection and activity are presentation state only. */
+.optics-view .lab-inspector,.optics-view .lab-toolbar,.optics-view .lab-controls,.optics-view .reference-panel,
+.optics-view .exhibit-nav,.optics-view #exhibit-overlay>span,.optics-view #toggle-background,
+.optics-view #bench-selection,.optics-view #asset-bubble,.optics-view .viewport-badge{display:none!important}
+.lab-page.optics-view .lab-shell,.optics-view .viewport-column,.lab-page.optics-view .lab-viewport{display:block;height:100svh;min-height:0;width:100%;margin:0;border:0}
+.optics-view #exhibit-markers button{font:600 11px/1.4 var(--sans);padding:5px 9px;border-radius:6px}
+.optics-view #exhibit-markers button[data-observed=true]{background:#0b513f;color:#fff;border-color:#91e7b6}
+.optics-view #exhibit-markers button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+.optics-view .viewport-actions{bottom:9px;right:9px;gap:3px}
+.optics-view .viewport-actions button{height:28px;min-width:28px}
+@media(max-width:480px){.optics-view #exhibit-markers button{font-size:9px;padding:4px}}

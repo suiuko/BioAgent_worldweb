@@ -8,6 +8,9 @@ let language='en';
 try{language=localStorage.getItem('bioagent-world-language')==='zh'?'zh':'en';}catch{}
 const parameters=new URLSearchParams(location.search),embedded=parameters.get('embedded')==='1'&&window.parent!==window;
 if(embedded)document.body.classList.add('is-embedded');
+const monitor=embedded && parameters.get('review')==='optics';
+let monitorKey='';
+if(monitor) document.body.classList.add('optics-view');
 if(['en','zh'].includes(parameters.get('lang')))language=parameters.get('lang');
 const text=(en,zh)=>language==='zh'?zh:en;
 const state={scene:null,app:null,camera:null,picker:null,groups:new Map(),selected:null,hovered:null,hoverPoint:null,interacting:false,bubbleKey:null,preset:null,ready:false,errors:[],loaded:0,total:0,scanVisible:true,viewRevision:0,pickToken:0,target:new pc.Vec3(),yaw:0,pitch:0,distance:1};
@@ -113,6 +116,10 @@ function renderDetails(){
 }
 function selectAsset(id,method='directory'){
   if(id&&!recordFor(id))return;
+  if(monitor && id && !recordFor(id).spec.external) return;
+  if(monitor && method!=='clock' && method!=='directory' && id) {
+    parent.postMessage({type:'optics-picked',ref:recordFor(id).spec.external.ref},location.origin);
+  }
   const old=recordFor(state.selected);
   if(old)for(const material of old.highlights){material.mesh.material=material.original;material.highlight.destroy();}
   if(old)old.highlights=[];
@@ -133,6 +140,7 @@ function updateCamera(custom=true){
 }
 function setPreset(key){
   if(!state.scene)return;
+  if(monitor && exhibit?.active){exhibit.overview();return;}
   exhibit?.close();
   const preset=state.scene.view_presets[key],eye=new pc.Vec3(...preset.eye);state.target.set(...preset.target);
   const d=eye.clone().sub(state.target);state.distance=d.length();state.yaw=Math.atan2(d.x,d.z);state.pitch=Math.asin(d.y/state.distance);state.preset=key;state.pickToken++;
@@ -152,6 +160,15 @@ function resetView(){
 $('view-exhibit').onclick=()=>exhibit.open();
 window.addEventListener('message',event=>{
   if(!embedded||event.origin!==location.origin||event.source!==window.parent)return;
+  if(monitor){
+    if(event.data?.type==='optics-state' && Array.isArray(event.data.active)
+       && event.data.active.length===3 && Number.isInteger(event.data.index)) {
+      monitorKey = event.data.active.join(',') + ':' + event.data.index;
+      exhibit?.observe(event.data.active,event.data.index);
+    }
+    if(event.data?.type==='optics-reset') exhibit?.overview();
+    return;
+  }
   if(event.data?.type!=='bioagent:display'||typeof event.data.id!=='string')return;
   if(exhibit) exhibit.open(event.data.id);
   else pendingDisplay=event.data.id;
@@ -166,7 +183,7 @@ function locateAsset(id) {
   focusSelection();
 }
 window.addEventListener('message', e => {
-  if (embedded && e.origin === location.origin && e.source === window.parent && e.data?.type === 'bioagent:locate') {
+  if (!monitor && embedded && e.origin === location.origin && e.source === window.parent && e.data?.type === 'bioagent:locate') {
     locateAsset(e.data.asset);
   }
 });
@@ -274,14 +291,32 @@ async function initialize(){
     const resize=()=>{const rect=viewport.getBoundingClientRect();app.resizeCanvas(rect.width,rect.height);canvas.style.width='100%';canvas.style.height='100%';};new ResizeObserver(resize).observe(viewport);resize();
     // The adjacent instrument gallery has its own WebGL context. Stop drawing
     // the embedded lab while its viewport is offscreen, preserving the camera.
+    // The replay is a stationary exhibit. Draw changes and a few settling
+    // frames for asynchronous splat sorting instead of running the GPU at idle.
+    let visible=true, lastFrame='', lastActivity='', remaining=0;
+    if(monitor) app.autoRender=false;
     if (embedded && 'IntersectionObserver' in window) {
       const visibility = new IntersectionObserver(([entry]) => {
-        app.autoRender = entry.isIntersecting && entry.intersectionRatio >= .05;
+        visible=entry.isIntersecting && entry.intersectionRatio >= .05;
+        if(!monitor) app.autoRender=visible;
+        else if(visible) remaining=3;
       }, {threshold: [0, .05]});
       visibility.observe(viewport);
     }
     setPreset(scene.initial_view);
-    app.on('update',()=>{if(app.autoRender){drawSelection();renderBubble();exhibit?.markers();}});
+    app.on('update',()=>{
+      if(!visible)return;
+      if(monitor){
+        const key=[state.loaded,state.viewRevision,canvas.dataset.exhibitReady,canvas.width,canvas.height].join('/');
+        const activity=monitorKey+'/'+state.selected;
+        if(key!==lastFrame){lastFrame=key;remaining=3;}
+        if(activity!==lastActivity){lastActivity=activity;remaining=Math.max(remaining,1);}
+        if(!remaining)return;
+        remaining--;
+        app.renderNextFrame=true;
+      }
+      drawSelection();renderBubble();exhibit?.markers();
+    });
     app.start();installControls();
     state.total=2+scene.assets.reduce((count,asset)=>count+Object.keys(asset.files).length,0);$('loading-progress').max=state.total;
     // Both world resources are already metric Y-up; the root remains identity.
@@ -307,13 +342,14 @@ async function initialize(){
       const {createExhibit}=await import('./exhibit.mjs'+new URL(import.meta.url).search);
       exhibit=await createExhibit({state,text,select:selectAsset,hover:setHover,updateCamera,renderDetails,renderViewLabel});
       $('view-exhibit').disabled=false;
-      if(pendingDisplay || (!registered && !state.selected && !canvas.dataset.lastGesture && parameters.get('display')!=='off')) {
+      if(monitor || pendingDisplay || (!registered && !state.selected && !canvas.dataset.lastGesture && parameters.get('display')!=='off')) {
         exhibit.open(pendingDisplay || parameters.get('display'));
       }
     } catch {
+      if(monitor) parent.postMessage({type:'optics-ready',ok:false},location.origin);
       $('view-exhibit').title=text('Exhibit unavailable. Reload to retry.','展台加载失败，请刷新后重试。');
     }
-  }catch(error){console.error(error);$('loading-panel').classList.add('failed');$('loading-detail').textContent=text('The scene could not start. WebGL2 and a local web server are required. ','场景未能启动，请确认 WebGL2 可用并通过本地服务器打开。')+error.message;$('loading-progress').hidden=true;canvas.dataset.ready='error';}
+  }catch(error){if(monitor)parent.postMessage({type:'optics-ready',ok:false},location.origin);console.error(error);$('loading-panel').classList.add('failed');$('loading-detail').textContent=text('The scene could not start. WebGL2 and a local web server are required. ','场景未能启动，请确认 WebGL2 可用并通过本地服务器打开。')+error.message;$('loading-progress').hidden=true;canvas.dataset.ready='error';}
 }
 $('language-toggle').addEventListener('click',()=>setLanguage(language==='en'?'zh':'en'));
 $('view-site-2').addEventListener('click',()=>setPreset('operation_site_2'));$('view-site-3').addEventListener('click',()=>setPreset('operation_site_3'));$('reset-view').addEventListener('click',resetView);

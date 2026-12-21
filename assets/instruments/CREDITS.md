@@ -12,6 +12,10 @@ All 98 model files are sourced from [LabDojo](https://labdojo.github.io/?lang=zh
 * PreciseFlex variants from [PyLabRobot](https://github.com/PyLabRobot/pylabrobot/tree/1e77ab11630ecd51b1704ace5008fc487795cf70/pylabrobot/brooks/precise_flex/resource_model), Copyright © 2018 dgretton. [MIT notice](LICENSE-pylabrobot-pf400).
 * xArm 6 from [UFACTORY xArm ROS2](https://github.com/xArm-Developer/xarm_ros2/tree/ac736c92b02de7ca7e0be6f737d77d46707464d8). Copyright © 2018 UFACTORY Inc. All rights reserved. [BSD 3-Clause notice](LICENSE-ufactory-xarm6).
 
+## Replay data
+
+The review room displays activity flags and counts derived from the [LabDojo Foundry Optics public replay](https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/labdojo/panel/data/public-replays/foundry_optics.json) at the same revision. The BioAgent team generated the separate review events and the 12-window projection for this academic demonstration. See [LabDojo's license](https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/LICENSE).
+
 ## Changes and model-level provenance
 
 The catalog records upstream paths, Git blob IDs, original SHA-256 checksums, shipped SHA-256 checksums and display angles. We generated new thumbnails and arranged view-only geometry with custom lighting and camera framing. Original files are byte-identical when marked unchanged. In re-exported files we decoded Meshopt compression or removed animation tracks, and discarded auxiliary node metadata. Source families below identify known contributions, including partial adaptations. A LabDojo-only entry gives the immediate source without asserting exclusive authorship. All underlying credits above continue to apply.

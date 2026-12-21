@@ -8,12 +8,13 @@ if (path.resolve(projectRoot) !== process.cwd() || path.dirname(output) !== proc
 // Only the verified, generated output directory is replaced.
 rmSync(output, { recursive: true, force: true });
 mkdirSync('dist', { recursive: true });
-for (const item of ['index.html', 'styles.css', 'app.js', 'assets', 'scene']) cpSync(item, path.join('dist', item), { recursive: true });
+for (const item of ['index.html', 'styles.css', 'app.js', 'assets', 'scene', 'replay']) cpSync(item, path.join('dist', item), { recursive: true });
 // Version the embedded document as well as its scripts and styles: an iframe
 // navigation can otherwise retain an older scene/index.html after a release.
 const viewerVersion = createHash('sha256');
 for (const file of ['scene/index.html', 'scene/scene.css', 'scene/viewer.mjs', 'scene/exhibit.mjs', 'assets/instruments/catalog.json', 'scene/math.mjs', 'scene/data/scene-20261116.json', 'styles.css']) viewerVersion.update(readFileSync(file));
-writeFileSync('dist/app.js', readFileSync('dist/app.js', 'utf8').replace('__LAB_VIEWER_VERSION__', viewerVersion.digest('hex').slice(0, 12)));
+const sceneVersion = viewerVersion.digest('hex').slice(0, 12);
+writeFileSync('dist/app.js', readFileSync('dist/app.js', 'utf8').replace('__LAB_VIEWER_VERSION__', sceneVersion));
 // New releases must not reuse a browser's cached stylesheet or application script.
 let html = readFileSync('dist/index.html', 'utf8');
 for (const file of ['styles.css', 'app.js', 'assets/equipment.js', 'assets/instruments.mjs']) {
@@ -35,6 +36,16 @@ for (const file of ['scene.css', 'viewer.mjs']) {
   sceneHtml = sceneHtml.replace(`"${file}"`, `"${file}?v=${hash}"`);
 }
 writeFileSync('dist/scene/index.html', sceneHtml);
+// Bind the frame data, model events, workers and embedded scene to one release.
+const replayDigest = createHash('sha256').update(sceneVersion);
+for (const file of readdirSync('replay').sort()) replayDigest.update(readFileSync(path.join('replay', file)));
+const replayVersion = replayDigest.digest('hex').slice(0, 12);
+for (const filename of ['index.html', 'room.mjs', 'browser.mjs']) {
+  const file = path.join('dist/replay', filename);
+  const body = readFileSync(file, 'utf8').replace('__SCENE__', sceneVersion)
+    .replace(/(room\.css|room\.mjs|engine\.mjs|browser\.mjs|worker\.mjs|optics\.json|reviews\.json)(?=["'])/g, '$1?v=' + replayVersion);
+  writeFileSync(file, body);
+}
 let bytes = 0;
 function total(dir) { for (const item of readdirSync(dir)) { const entry = path.join(dir, item); const stat = statSync(entry); if (stat.isDirectory()) total(entry); else bytes += stat.size; } }
 total('dist');
