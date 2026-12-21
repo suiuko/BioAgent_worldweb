@@ -212,9 +212,14 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
     for (const slot of slots) {
       const pos = camera.camera.worldToScreen(slot.point);
       const depth = camera.forward.dot(slot.point.clone().sub(camera.getPosition()));
-      slot.marker.hidden = focused || depth <= 0 || pos.x < 12 || pos.x > canvas.clientWidth-12 || pos.y < 10 || pos.y > canvas.clientHeight-40;
+      // Embedded benches have no bottom page bar. Keep both labels on
+      // the visible front edge, including short desktop and phone views.
+      const overview=monitor && state.preset==='exhibit';
+      const bottom=canvas.clientHeight-(monitor?20:40);
+      slot.marker.hidden = focused || depth <= 0 || pos.x < 12 || pos.x > canvas.clientWidth-12 ||
+        pos.y < 10 || (!overview && pos.y > bottom);
       slot.marker.style.left = pos.x + 'px';
-      slot.marker.style.top = pos.y + 'px';
+      slot.marker.style.top = Math.min(pos.y,bottom) + 'px';
     }
   }
   function overview() {
