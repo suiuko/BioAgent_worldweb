@@ -11,7 +11,9 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
   if (!response.ok) throw new Error('Instrument catalog unavailable');
   const catalog = await response.json();
   const monitor = document.body.classList.contains('optics-view');
-  const items = monitor ? ['rgb_imager','absorbance_reader','plate_shaker'].map(ref=>
+  const taskBench = document.body.classList.contains('reader-view');
+  const reader = catalog.items.find(model=>model.ref==='absorbance_reader');
+  const items = taskBench ? ['A','B'].map(unit=>({...reader,ref:unit,short:unit+' · CLARIOstar',name:unit+' · '+reader.name})) : monitor ? ['rgb_imager','absorbance_reader','plate_shaker'].map(ref=>
     catalog.items.find(model=>model.ref===ref)) : catalog.items;
   let activity = [false, false, false];
   const {app, camera} = state;
@@ -27,7 +29,7 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
   const ambient = app.scene.ambientLight.clone();
   stage.setPosition(.29, .73, -.742);
   stage.setEulerAngles(0, -45, 0);
-  const idFor = item => 'exhibit-' + item.id;
+  const idFor = item => 'exhibit-' + (taskBench?item.ref:item.id);
   let page = 0, generation = 0, slots = [], active = false, focused = false;
   const label = item => text(item.en, item.zh);
   const current = () => slots.find(s => idFor(s.item) === state.selected);
@@ -64,8 +66,8 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
     parent.addChild(obj);
     return obj;
   }
-  box(stage,0,-.022,0,1.56,.044,.565,top);
-  box(stage,0,-.059,0,1.54,.032,.55,rim);
+  box(stage,0,-.022,0,1.56,.044,taskBench ? .78:.565,top);
+  box(stage,0,-.059,0,1.54,.032,taskBench ? .755:.55,rim);
   for (const x of [-.725,.725]) for (const z of [-.22,.22]) box(stage,x,-.39,z,.049,.67,.049,leg);
   const observedTile = monitor ? material('#72c8a6') : tile;
   // Soft contact shading on the display pad, with no change to the scan.
@@ -126,13 +128,23 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
       if (token !== generation) { release(asset); return; }
       const model = asset.resource.instantiateRenderEntity();
       model.setLocalEulerAngles(item.tilt || 0,0,0);
+      if(taskBench){
+        // Use the original articulated carrier. The stock plate and its
+        // children must not be visible in the empty display fixture.
+        const prefix='bmg_clariostarplus__';
+        const carrier=model.findByName(prefix+'plate_carrier');
+        const plate=model.findByName(prefix+'microplate');
+        if(!carrier||!plate)throw Error('Reader mesh mismatch');
+        plate.enabled=false;
+        slot.slide={carrier,rest:carrier.getLocalPosition().clone(),value:0,target:0};
+      }
       // Compute bounds in an identity frame before attaching the display transform.
       app.root.addChild(model);
       const meshes = model.findComponents('render').flatMap(r => r.meshInstances);
       const bounds = meshes[0].aabb.clone();
       for (const mesh of meshes.slice(1)) bounds.add(mesh.aabb);
       const ext = bounds.halfExtents;
-      const scale = Math.min(.215/Math.hypot(ext.x,ext.z),.232/ext.y);
+      const scale = Math.min((taskBench ? .316:.215)/Math.hypot(ext.x,ext.z),.232/ext.y);
       const c = bounds.center;
       model.reparent(turntable);
       model.setLocalScale(scale,scale,scale);
@@ -164,13 +176,13 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
   function createSlot(item,i) {
     const root = new pc.Entity('Display ' + item.short);
     stage.addChild(root);
-    root.setLocalPosition((i - (Math.min(count,items.length-page*count)-1)/2)*.505,0,0);
+    root.setLocalPosition((i - (Math.min(count,items.length-page*count)-1)/2)*(taskBench ? .683:.505),0,0);
     root._labAssetId = idFor(item);
-    const pad = box(root,0,.006,0,.477,.012,.487,tile);
+    const pad = box(root,0,.006,0,taskBench ? .65:.477,.012,taskBench ? .715:.487,tile);
     const turntable = new pc.Entity('Model turntable');
     root.addChild(turntable);
-    turntable.setLocalPosition(0,.012,0);
-    turntable.setLocalEulerAngles(0, -14 - (item.yaw-30), 0);
+    turntable.setLocalPosition(0,.012,taskBench?-.101:0);
+    turntable.setLocalEulerAngles(0, taskBench ? -9 : -14 - (item.yaw-30), 0);
     const record = {loaded:false,meshes:[],highlights:[],parent:root,spec:{
       id:idFor(item),name:{en:item.name,zh:item.name},external:item,
       pick_bounds_y_up_m:[[-.22,0,-.22],[.22,.1,.22]]
@@ -186,7 +198,7 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
     byId('slots').append(tab);
     byId('markers').append(marker);
     const slot = {root,item,pad,turntable,record,tab,marker,status:'loading',
-      point:root.getWorldTransform().transformPoint(new pc.Vec3(0,.002,.262))};
+      point:root.getWorldTransform().transformPoint(new pc.Vec3(0,.002,taskBench ? .363:.262))};
     records.set(idFor(item),record);
     refreshBounds(slot);
     return slot;
@@ -210,9 +222,9 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
     state.target.copy(stage.getPosition());
     state.target.y += .15;
     state.yaw = -Math.PI/4;
-    state.pitch = monitor ? .405 : .485;
+    state.pitch = taskBench ? .34 : monitor ? .405 : .485;
     const aspect = canvas.clientWidth / Math.max(canvas.clientHeight,1);
-    state.distance = monitor ? Math.max(.92,1.57/aspect+.255) : Math.max(1.13,1.74/aspect+.25);
+    state.distance = taskBench ? Math.max(.98,1.405/aspect+.39) : monitor ? Math.max(.92,1.57/aspect+.255) : Math.max(1.13,1.74/aspect+.25);
     state.preset = 'exhibit';
     canvas.dataset.view = 'exhibit';
     updateCamera(false);
@@ -309,7 +321,7 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
       const watched = activity[slots.indexOf(s)];
       s.pad.render.meshInstances[0].material = selected ? selectedTile : watched ? observedTile : tile;
       if(monitor) s.marker.dataset.observed = String(watched);
-      s.marker.textContent = s.status === 'ready' ? (monitor ? ('D'+(slots.indexOf(s)+1)+' · '+['Pico','CLARIOstar','BioShake'][slots.indexOf(s)]) : s.item.short) : s.status === 'loading' ? text('Loading…','加载中…') : text('Retry','重试');
+      s.marker.textContent = s.status === 'ready' ? (taskBench ? s.item.ref+' · '+(watched?text('Extended','已展开'):text('Closed','已收回')) : monitor ? ('D'+(slots.indexOf(s)+1)+' · '+['Pico','CLARIOstar','BioShake'][slots.indexOf(s)]) : s.item.short) : s.status === 'loading' ? text('Loading…','加载中…') : text('Retry','重试');
     }
     byId('name').textContent = item.name;
     byId('type').textContent = status==='error' ? text('Model unavailable','模型加载失败') : label(item);
@@ -350,12 +362,41 @@ export async function createExhibit({state, text, select, hover, updateCamera, r
   $('bench-focus').onclick = () => byId('focus').click();
   byId('retry').onclick = () => void load(current() || slots[0]);
   new ResizeObserver(()=>{if(active && state.preset==='exhibit')overview();}).observe(canvas);
-  function observe(flags,index) {
-    if(!monitor || !active || flags?.length!==3) return;
+  function move(slot,value) {
+    const d=slot.slide;
+    d.value=value;
+    // The model's local -Y axis points out of the front slot. The stroke
+    // below is a visual interpolation, not a calibrated physical distance.
+    d.carrier.setLocalPosition(d.rest.x,d.rest.y-.195*value,d.rest.z);
+    slot.marker.dataset.extension=value.toFixed(3);
+  }
+  function animate(){
+    let changed=false;
+    for(const slot of slots){
+      const d=slot.slide;
+      if(!d||d.value===d.target)continue;
+      const t=Math.min(1,(performance.now()-d.started)/900);
+      const ease=t*t*(3-2*t);
+      move(slot,t===1?d.target:d.from+(d.target-d.from)*ease);
+      changed=true;
+    }
+    return changed;
+  }
+  function observe(flags,index,transition=false) {
+    if(!monitor || !active || flags?.length!==slots.length) return;
     activity = flags.map(flag=>flag===true);
+    if(taskBench)slots.forEach((slot,i)=>{
+      const d=slot.slide;
+      if(!d)return;
+      const target=Number(activity[i]);
+      if(target!==d.target){
+        d.from=d.value;d.target=target;d.started=performance.now();
+      }
+      if(!transition||matchMedia('(prefers-reduced-motion: reduce)').matches)move(slot,target);
+    });
     select(slots[index] ? idFor(slots[index].item) : null,'clock');
     panel();
   }
   translate();
-  return {open,close,overview,records,observe,panel,markers,translate,get active(){return active;}};
+  return {open,close,overview,records,observe,animate,panel,markers,translate,get active(){return active;}};
 }

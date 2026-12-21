@@ -8,7 +8,9 @@ let language='en';
 try{language=localStorage.getItem('bioagent-world-language')==='zh'?'zh':'en';}catch{}
 const parameters=new URLSearchParams(location.search),embedded=parameters.get('embedded')==='1'&&window.parent!==window;
 if(embedded)document.body.classList.add('is-embedded');
-const monitor=embedded && parameters.get('review')==='optics';
+const taskBench=embedded && parameters.get('review')==='empty-readers';
+const monitor=taskBench || (embedded && parameters.get('review')==='optics');
+if(taskBench) document.body.classList.add('reader-view');
 let monitorKey='';
 if(monitor) document.body.classList.add('optics-view');
 if(['en','zh'].includes(parameters.get('lang')))language=parameters.get('lang');
@@ -161,7 +163,13 @@ $('view-exhibit').onclick=()=>exhibit.open();
 window.addEventListener('message',event=>{
   if(!embedded||event.origin!==location.origin||event.source!==window.parent)return;
   if(monitor){
-    if(event.data?.type==='optics-state' && Array.isArray(event.data.active)
+    if(taskBench && event.data?.type==='reader-state' && Array.isArray(event.data.trays)
+       && event.data.trays.length===2 && event.data.trays.every(t=>typeof t==='boolean')
+       && [-1,0,1].includes(event.data.index)){
+      monitorKey=event.data.trays.join(',')+':'+event.data.index;
+      exhibit?.observe(event.data.trays,event.data.index,event.data.animate===true);
+    }
+    if(!taskBench && event.data?.type==='optics-state' && Array.isArray(event.data.active)
        && event.data.active.length===3 && Number.isInteger(event.data.index)) {
       monitorKey = event.data.active.join(',') + ':' + event.data.index;
       exhibit?.observe(event.data.active,event.data.index);
@@ -311,6 +319,7 @@ async function initialize(){
         const activity=monitorKey+'/'+state.selected;
         if(key!==lastFrame){lastFrame=key;remaining=3;}
         if(activity!==lastActivity){lastActivity=activity;remaining=Math.max(remaining,1);}
+        if(taskBench && exhibit?.animate())remaining=Math.max(remaining,1);
         if(!remaining)return;
         remaining--;
         app.renderNextFrame=true;

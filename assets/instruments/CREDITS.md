@@ -120,3 +120,11 @@ The catalog records upstream paths, Git blob IDs, original SHA-256 checksums, sh
 | Genevac miVac 2 Duo | Vacuum concentrator | [genevac_mivac2](https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/labdojo/panel/models/genevac_mivac2.glb) | [ChemLab-Assets](https://huggingface.co/datasets/MBZUAI/ChemLab-Assets/tree/3b67020dcccb22e60be3235f32b39d03da5959ab/assets/expansion_batch03/t2_vacuum/genevac_mivac2) | Unchanged |
 | Waters Halo Labs Aura+ | Particle imaging analyzer | [waters_halo_aura_plus](https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/labdojo/panel/models/waters_halo_aura_plus.glb) | SimReady-101 | Static GLB export |
 | Wyatt DynaPro Plate Reader III | Dynamic light scattering analyzer | [biophysics_dynapro](https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/labdojo/panel/models/biophysics_dynapro.glb) | LabDojo | Static GLB export |
+
+## Empty reader display
+
+Required Notice: Copyright (c) 2026 LabDojo (https://labdojo.github.io/)
+
+The [empty display fixture](../../tasks/reader.py) adapts four [LabDojo Python methods](https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/labdojo/simulator/absorbance_reader.py) under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). The original initialization is replaced with two independent empty display instances. The GLB is instanced twice, the sample plate is hidden and the tray mesh translates in response to its visible state. The motion is illustrative. Model provenance appears in the table above.
+
+[MicroPython](https://github.com/micropython/micropython) runs in each worker using the unmodified @micropython/micropython-webassembly-pyscript 1.24.1 distribution. See the [MIT license and notices](../../tasks/vendor/MICROPYTHON-LICENSE.txt).

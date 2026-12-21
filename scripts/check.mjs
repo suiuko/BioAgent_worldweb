@@ -37,3 +37,4 @@ for (const match of sceneHtml.matchAll(/(?:src|href)="([^"]+)"/g)) {
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`Checked local assets, ${ids.length} unique anchors, JavaScript syntax, and media sizes.`);
 execFileSync(process.execPath, ['scripts/check-replay.mjs'], {stdio:'inherit'});
+execFileSync(process.execPath, ['scripts/check-tasks.mjs'], {stdio:'inherit'});

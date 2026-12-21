@@ -89,3 +89,9 @@ The browser mode creates Web Workers on first activity and passes their reports 
 ```
 
 The public build has no model credentials or control endpoints. A separate BioAgent loopback server can serve this build and stream new model review events to the same UI. Both the saved run and live view use the same cursor and graph reconstruction code.
+
+## Interactive task lab
+
+Open [the task lab](https://suiuko.github.io/BioAgent_worldweb/tasks/). New requests in the static site use a constrained Chinese and English planner. Try “Open both trays, then close A” or “Inspect B only”. Each run starts with two empty, closed display trays. The coordinator creates isolated workers as needed, waits for dependent results and checks observed positions. Each reader runs four adapted LabDojo Python methods under a locally bundled MicroPython WebAssembly interpreter. No user or model text is evaluated as code. The virtual fixtures have no samples, measurement facilities, transport or hardware connections.
+
+The published GPT-5.4 mini recording contains the actual plan, decisions, handoffs and fresh simulator responses from a separate 30-event run. Playback rebuilds the visible state from a prefix of the journal, without creating workers or calling a model. The optional local BioAgent service adds model-based planning and specialist decisions. All three views distinguish their sources. The visual motion uses an illustrative stroke and timing. This interactive example is separate from the paper's evaluation. See the [third-party notices](assets/instruments/CREDITS.md).

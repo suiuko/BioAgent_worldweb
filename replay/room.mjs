@@ -378,6 +378,7 @@ function translate(){
   document.title=tr('BioAgent-World · Lab replay','BioAgent-World · 多智能体协作实验室');
   document.querySelectorAll('[data-en][data-zh]').forEach(el=>el.textContent=el.dataset[lang]);
   $('lang').textContent=tr('中文','EN');
+  document.querySelector('a.back').href='../tasks/?lang='+lang;
   try{localStorage.setItem('bioagent-world-language',lang);}catch{}
   $('next').setAttribute('aria-label',tr('Next event','下一条事件'));
   $('prev').setAttribute('aria-label',tr('Previous event','上一条事件'));

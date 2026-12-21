@@ -8,7 +8,7 @@ if (path.resolve(projectRoot) !== process.cwd() || path.dirname(output) !== proc
 // Only the verified, generated output directory is replaced.
 rmSync(output, { recursive: true, force: true });
 mkdirSync('dist', { recursive: true });
-for (const item of ['index.html', 'styles.css', 'app.js', 'assets', 'scene', 'replay']) cpSync(item, path.join('dist', item), { recursive: true });
+for (const item of ['index.html', 'styles.css', 'app.js', 'assets', 'scene', 'replay', 'tasks']) cpSync(item, path.join('dist', item), { recursive: true });
 // Version the embedded document as well as its scripts and styles: an iframe
 // navigation can otherwise retain an older scene/index.html after a release.
 const viewerVersion = createHash('sha256');
@@ -45,6 +45,20 @@ for (const filename of ['index.html', 'room.mjs', 'browser.mjs']) {
   const body = readFileSync(file, 'utf8').replace('__SCENE__', sceneVersion)
     .replace(/(room\.css|room\.mjs|engine\.mjs|browser\.mjs|worker\.mjs|optics\.json|reviews\.json)(?=["'])/g, '$1?v=' + replayVersion);
   writeFileSync(file, body);
+}
+// Keep Python source, interpreter, recorded trace and task UI in lockstep.
+const taskDigest=createHash('sha256').update(sceneVersion).update(replayVersion);
+for(const name of ['tasks','tasks/vendor']){
+  for(const f of readdirSync(name).sort()){
+    const file=path.join(name,f);
+    if(statSync(file).isFile())taskDigest.update(readFileSync(file));
+  }
+}
+const taskVersion=taskDigest.digest('hex').slice(0,12);
+for(const f of ['index.html','desk.mjs','runtime.mjs','reader-worker.mjs']){
+  const file=path.join('dist/tasks',f);
+  writeFileSync(file,readFileSync(file,'utf8').replace('__SCENE__',sceneVersion)
+    .replace(/(room\.css|desk\.css|desk\.mjs|engine\.mjs|runtime\.mjs|reader-worker\.mjs|micropython\.mjs|micropython\.wasm|reader\.py|session\.json)(?=["'])/g,'$1?v='+taskVersion));
 }
 let bytes = 0;
 function total(dir) { for (const item of readdirSync(dir)) { const entry = path.join(dir, item); const stat = statSync(entry); if (stat.isDirectory()) total(entry); else bytes += stat.size; } }

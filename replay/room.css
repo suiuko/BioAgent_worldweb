@@ -155,7 +155,7 @@ footer{border-top:1px solid var(--line);justify-content:space-between}
  .modes{flex-wrap:wrap;padding:3px}.modes button{font-size:12px;padding:6px 8px}
 }
 @media(max-width:450px){
- .brand{font-size:16px}.back{font-size:0}.back:after{content:'↗';font-size:16px}
+ .brand{font-size:16px}.back{font-size:11px}nav{gap:10px}
  .station strong{font-size:10px}.station{padding:6px 4px}
  .title-row{padding:8px}.node .phase{font-size:9px}.node{font-size:10px}
 }
