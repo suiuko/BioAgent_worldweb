@@ -8,7 +8,7 @@ if (new Set(ids).size !== ids.length) errors.push('Duplicate HTML IDs');
 for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   const value = match[1];
   if (value.startsWith('#')) { if (value.length > 1 && !ids.includes(value.slice(1))) errors.push(`Broken anchor: ${value}`); }
-  else if (!/^(https?:|mailto:|data:)/.test(value) && !existsSync(path.resolve(value))) errors.push(`Missing asset: ${value}`);
+  else if (!/^(https?:|mailto:|data:)/.test(value) && !existsSync(path.resolve(value.split(/[?#]/)[0]))) errors.push(`Missing asset: ${value}`);
 }
 for (const filename of readdirSync('assets')) {
   const asset = path.join('assets', filename);

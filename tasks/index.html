@@ -4,19 +4,83 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f2f5ee">
-  <title>BioAgent-World · Task lab</title>
+  <title>BioAgent · Paper walkthrough</title>
   <link rel="icon" href="../assets/favicon.svg">
   <link rel="stylesheet" href="../replay/room.css">
   <link rel="stylesheet" href="desk.css">
-  <script type="module" src="desk.mjs"></script>
+  <link rel="stylesheet" href="paper.css">
+  <script type="module" src="entry.mjs"></script>
 </head>
 <body>
 <header><nav>
   <a class="brand" href="../#lab-window"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 32 10v16l-14 8L4 26V10Z"/><path d="m4 10 14 8 14-8M18 18v16M11 6l14 8v8l-14 8"/></svg>BioAgent<span>-World</span></a>
+  <div class="case-view"><a id="case-link" href="./" data-en="Paper walkthrough" data-zh="论文流程">Paper walkthrough</a><a id="lab-link" href="?view=lab" data-en="3D task lab" data-zh="3D 任务实验室">3D task lab</a></div>
   <a class="back" href="../replay/" data-en="Review lab records ↗" data-zh="运行记录核对 ↗">Review lab records ↗</a>
   <button id="lang">中文</button>
 </nav></header>
 <main>
+  <article id="paper" aria-labelledby="case-title">
+    <div class="case-intro">
+      <div>
+        <div class="case-tag" data-en="PAPER WALKTHROUGH  /  REAGENT ASPIRATION" data-zh="论文案例  /  试剂吸取"></div>
+        <h1 id="case-title" data-en="How BioAgent learns a new skill" data-zh="BioAgent 怎样学会一项新技能"></h1>
+      </div>
+      <div class="routes">
+        <button id="learn-route" aria-pressed="true" data-en="First encounter" data-zh="首次学习"></button>
+        <button id="reuse-route" aria-pressed="false" data-en="Reuse walkthrough" data-zh="复用推演"></button>
+      </div>
+    </div>
+    <section class="case-map panel">
+      <div id="case-net">
+        <svg id="case-links" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="pass-tip" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 6 3.5 0 7Z" fill="#53876d"/></marker>
+            <marker id="active-tip" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 6 3.5 0 7Z" fill="#c66324"/></marker></defs>
+          <g></g>
+        </svg>
+        <div id="case-nodes"></div>
+        <div id="case-branch"></div>
+        <div id="case-legend"></div>
+      </div>
+    </section>
+    <div class="case-work">
+      <section class="case-film panel">
+        <div class="case-row"><h2 data-en="Research film" data-zh="论文视频"></h2><span id="clip-label"></span><button id="part-play" data-en="▶ Scene" data-zh="▶ 本段"></button><button id="original-film" data-en="Watch full clip ↗" data-zh="完整片段 ↗"></button></div>
+        <div id="screen">
+          <video id="research" muted playsinline preload="none" poster="teaching-poster.jpg" src="skill-acquisition.mp4"></video>
+          <button id="zoom-film"></button>
+        </div>
+        <div class="caption"><span id="film-dot"></span><span id="scene-caption"></span></div>
+      </section>
+      <section class="case-role panel" aria-live="polite">
+        <div class="case-row"><span id="role-icon"></span><h2 id="role-heading"></h2><span id="role-phase"></span><span id="case-step"></span></div>
+        <div class="case-body">
+          <div class="received"><span id="sender"></span><span id="received-item"></span></div>
+          <h3 id="role-question"></h3>
+          <p id="role-action"></p>
+          <div id="role-facts"></div>
+        </div>
+        <button id="handoff"><span><small id="handoff-label"></small><strong id="handoff-value"></strong></span><span aria-hidden="true">→</span></button>
+      </section>
+    </div>
+    <div class="case-controls panel">
+      <button class="solid" id="case-play"></button>
+      <button class="case-step" id="case-prev">‹</button>
+      <input id="case-seek" type="range" min="0" max="8" value="0" step="1">
+      <button class="case-step" id="case-next">›</button>
+      <span id="case-count"></span>
+      <select id="case-speed"><option value="7.5" data-en="Guided" data-zh="逐步讲解"></option><option value="4.5" data-en="Quick" data-zh="快速浏览"></option></select>
+    </div>
+    <p id="case-note"></p>
+    <details class="case-journal panel">
+      <summary><span data-en="Follow the handoffs" data-zh="查看角色交接记录"></span><span id="journal-label"></span></summary>
+      <div id="case-history"></div>
+    </details>
+    <dialog id="clip-modal">
+      <div class="case-row"><h2 data-en="Skill acquisition · Research film" data-zh="技能学习 · 论文视频"></h2><button id="close-film">×</button></div>
+      <video playsinline controls preload="none" src="skill-acquisition.mp4"><track kind="captions" label="English" src="skill-acquisition.en.vtt" srclang="en"></video>
+    </dialog>
+  </article>
+  <div id="interactive" hidden>
   <div class="desk-title">
     <div><span class="eyebrow">BIOAGENT &nbsp; / &nbsp; LABDOJO</span>
     <h1 data-en="Give the team a task" data-zh="给主 Agent 一项任务">Give the team a task</h1></div>
@@ -84,12 +148,13 @@
       <div id="api"></div>
     </section>
   </div>
-  <details class="about"><summary data-en="About this task, simulator and timing" data-zh="任务范围、仿真来源与计时说明"></summary>
-    <p data-en="Start every run with two closed, empty virtual CLARIOstar displays. Ask to inspect, extend or retract either tray, in sequence or in parallel. Each device agent runs its own Python instance. A second inspection verifies each result. Requests beyond this scope stop before assignment." data-zh="每次任务从两台空载、托盘收回的虚拟 CLARIOstar 开始。可指定 A、B 或两台，顺序或并行观察、展开、收回。每个设备角色在独立 Python 实例中运行，每步结束后再次读取状态。超出演示能力的请求将停止。"></p>
-    <p data-en="The public planner uses a limited bilingual grammar. The GPT-5.4 mini trace is a recorded model run. The local BioAgent service adds live model planning, independent decisions and verification. This interface demonstrates selected stages of the paper and has no connection to hardware." data-zh="公开页的新任务由中英文规则编排。模型实录来自独立采集的 GPT-5.4 mini 运行。本机服务另提供实时大模型规划、分工决策和复核。这里演示论文中的部分阶段，与论文评测分开，不连接真实硬件。"></p>
-    <p data-en="Four methods from LabDojo’s optical reader run under MicroPython WebAssembly with an empty display fixture. The tray movement interpolates between returned states. Timings are UI elapsed time, not physical measurements. Replaying makes no new calls." data-zh="页面在 MicroPython WebAssembly 中运行 LabDojo 光学读板机的四个原生方法，使用专用空载初始化。托盘动作在接口返回的两个状态间插值。计时是界面经过时间，不能用于推断真机性能。回放不会重新调用接口。"></p>
+  <details class="about"><summary data-en="Task examples and simulator" data-zh="任务示例与仿真来源"></summary>
+    <p data-en="Each run begins with two closed virtual CLARIOstar trays. Ask to observe, extend or retract A and B, together or in sequence. Each agent runs a Python instance and checks the returned position." data-zh="两台虚拟 CLARIOstar 从托盘收回状态开始。可指定 A、B 或两台设备，顺序或并行观察、展开和收回。每个设备角色使用独立的 Python 实例，并在执行后核对位置。"></p>
+    <p data-en="The browser planner interprets Chinese and English commands. The model replay follows a recorded GPT-5.4 mini session. The local BioAgent service adds live model decisions." data-zh="浏览器编排支持中英文指令。模型实录展示 GPT-5.4 mini 的一次完整协作。连接本机 BioAgent 服务后，可选择实时大模型编排。"></p>
+    <p data-en="LabDojo reader methods run in MicroPython WebAssembly. The 3D carrier moves between the returned states. The timeline records elapsed time for this session." data-zh="页面通过 MicroPython WebAssembly 运行 LabDojo 读板机的仿真方法。3D 托盘根据接口返回的位置移动，时间轴记录本次会话的经过时间。"></p>
     <p><a href="https://github.com/LabDojo/LabDojo/blob/11295fd80ad61cb4b5f39b84a1b80f3fba6132f5/labdojo/simulator/absorbance_reader.py">LabDojo ↗</a> &nbsp; <a href="https://github.com/suiuko/BioAgent_worldweb/blob/main/tasks/reader.py" data-en="Display adaptation ↗" data-zh="空载适配代码 ↗"></a></p>
   </details>
+  </div>
   <footer><span>BioAgent-World</span><a href="https://github.com/suiuko/BioAgent_worldweb/blob/main/assets/instruments/CREDITS.md" data-en="Third-party notices" data-zh="第三方声明"></a></footer>
 </main>
 </body>

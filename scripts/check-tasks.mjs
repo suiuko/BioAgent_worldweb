@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {makeCase,mainPath,branch} from '../tasks/case.mjs';
 import {snapshot,parseTask,expectedDecision,validate} from '../tasks/engine.mjs';
 const read=name=>readFileSync('tasks/'+name,'utf8');
 const steps=s=>parseTask(s).steps.map(g=>g.target+'-'+g.goal);
@@ -42,7 +43,25 @@ assert.deepEqual(result.flags,[false,true]);assert.deepEqual(snapshot(events,0).
 const ids=[...read('index.html').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size);
 for(const [,id] of read('desk.mjs').matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(id),id);
-for(const f of ['engine','runtime','reader-worker','desk'])execFileSync(process.execPath,['--check','tasks/'+f+'.mjs']);
+for(const [,id] of read('paper.mjs').matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(id),id);
+for(const reuse of [false,true]){
+  const stages=makeCase(reuse);
+  assert.deepEqual(stages.map(s=>s.id),reuse?mainPath:['lead','analyze','plan',...branch,'observe','execute','monitor','notebook']);
+  assert.equal(stages.length,reuse?7:9);
+  assert.equal(stages[2].next,reuse?'observe':'teach');
+  for(const [i,s] of stages.entries()){
+    assert.equal(s.from,stages[i-1]?.id);
+    assert.equal(s.next,stages[i+1]?.id);
+    if(i>0)assert.deepEqual(s.received,stages[i-1].result);
+    for(const label of [s.name,s.short,s.function,s.title,s.detail,s.received,s.result,...s.facts.flat()]){
+      assert.equal(label.length,2);assert.ok(label.every(v=>typeof v==='string'&&v.trim()));
+    }
+    assert.ok(s.clip[0]>=0&&s.clip[0]<s.clip[1]&&s.clip[1]<=24);
+  }
+}
+assert.equal(createHash('sha256').update(readFileSync('tasks/skill-acquisition.mp4')).digest('hex'),'6e780f76b5abcda9739999dbe94fa7e218cd67415a9d4a77e6b1d692e98d8a70');
+console.log('Checked both paper paths, handoffs, bilingual labels and source film.');
+for(const f of ['entry','paper','case','engine','runtime','reader-worker','desk'])execFileSync(process.execPath,['--check','tasks/'+f+'.mjs']);
 for(const [file,hash] of [['micropython.mjs','55a3c4118b273006a41a79449ce301db3fa4d5b5ba92247dbba01b745dcb7597'],['micropython.wasm','6639689dd93575ef0c6183e0c41b0b7b0ee4503b3b75d657e1ad9725425e48fb']])
   assert.equal(createHash('sha256').update(readFileSync('tasks/vendor/'+file)).digest('hex'),hash);
 assert.doesNotMatch(read('session.json'),/sk-proj-|OPENAI_API_KEY|\/home\/|\/tmp\/|system_prompt/);

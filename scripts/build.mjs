@@ -55,10 +55,10 @@ for(const name of ['tasks','tasks/vendor']){
   }
 }
 const taskVersion=taskDigest.digest('hex').slice(0,12);
-for(const f of ['index.html','desk.mjs','runtime.mjs','reader-worker.mjs']){
+for(const f of ['index.html','entry.mjs','paper.mjs','desk.mjs','runtime.mjs','reader-worker.mjs']){
   const file=path.join('dist/tasks',f);
   writeFileSync(file,readFileSync(file,'utf8').replace('__SCENE__',sceneVersion)
-    .replace(/(room\.css|desk\.css|desk\.mjs|engine\.mjs|runtime\.mjs|reader-worker\.mjs|micropython\.mjs|micropython\.wasm|reader\.py|session\.json)(?=["'])/g,'$1?v='+taskVersion));
+    .replace(/(room\.css|desk\.css|paper\.css|entry\.mjs|paper\.mjs|case\.mjs|teaching-poster\.jpg|skill-acquisition\.mp4|skill-acquisition\.en\.vtt|desk\.mjs|engine\.mjs|runtime\.mjs|reader-worker\.mjs|micropython\.mjs|micropython\.wasm|reader\.py|session\.json)(?=["'])/g,'$1?v='+taskVersion));
 }
 let bytes = 0;
 function total(dir) { for (const item of readdirSync(dir)) { const entry = path.join(dir, item); const stat = statSync(entry); if (stat.isDirectory()) total(entry); else bytes += stat.size; } }

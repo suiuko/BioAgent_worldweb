@@ -28,8 +28,8 @@ const verbs={
   complete:['Complete','完成归档'],cancel:['Stopped','已停止'],error:['Stopped','中止任务'],received:['Received','接收结果']
 };
 const issues={
-  scope:['Try “Open A, then close A” or “Inspect both trays”. This demo only supports observing, extending and retracting empty trays A and B.','请输入明确的空载托盘任务，例如“先展开 A，再收回 A”。当前支持对 A、B 进行观察、展开和收回。'],
-  model:['The local model did not respond. Check the local service or choose the browser planner.','本机模型暂时不可用。请检查服务或切换到浏览器编排。'],
+  scope:['Try “Open A, then close A” or “Inspect both trays”. Specify A, B or both for observation, extension or retraction.','请指定设备和动作，例如“先展开 A，再收回 A”或“同时观察两台托盘”。'],
+  model:['Reconnect the local model or choose the browser planner.','请重新连接本机模型或选择浏览器编排。'],
   engine:['The virtual reader could not return a valid state. Reload to try again.','未能得到仿真器的有效空载状态，请刷新后重试。'],
   decision:['The decision disagreed with the observed state. Execution stopped.','模型决策与当前观测不一致，已停止执行。'],
   mismatch:['The returned state did not pass verification.','接口返回与预期状态不符，已停止。'],
@@ -57,7 +57,7 @@ function sendScene(animate=false){
   post({type:'reader-state',trays:view.flags,index:idx,animate});
 }
 function sceneLabel(){
-  $('scene-note').textContent=sceneReady?tr('Empty trays · Drag to orbit','空载展台 · 拖动旋转'):sceneFailed?tr('3D unavailable · Station previews','3D 不可用 · 静态预览'):tr('Loading 3D…','正在加载 3D…');
+  $('scene-note').textContent=sceneReady?tr('3D view · Drag to orbit','3D 场景 · 拖动旋转'):sceneFailed?tr('Station previews','设备预览'):tr('Loading 3D…','正在加载 3D…');
   $('reset-view').textContent=sceneFailed?tr('Retry 3D','重试 3D'):tr('Reset view','视角复位');
 }
 function loadScene(){
@@ -316,6 +316,7 @@ function translate(){
   if(activeExample>=0)$('prompt').value=tr(...examples[activeExample][1]);
   $('planner').hidden=!local;$('planner-label').hidden=local;
   document.querySelector('a.back').href='../replay/?lang='+lang;
+  $('case-link').href='./?lang='+lang; $('lab-link').href='?view=lab&lang='+lang;
   if(local)document.querySelector('a.brand').href='https://suiuko.github.io/BioAgent_worldweb/#lab-window';
   post({type:'bioagent:language',language:lang});
   sceneLabel();hint();render();

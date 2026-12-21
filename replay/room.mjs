@@ -349,7 +349,7 @@ $('speed').onchange=()=>{if(timer!==null){pause();schedule();}};
 $('follow').onclick=()=>{backAt=-1;pause();following=true;at=entries.length-1;render();};
 function heading(){
   const origin=mode==='recorded'?tr('GPT-5.4 mini · Three recorded reviews of the same simulation','GPT-5.4 mini · 同一仿真记录的三轮审阅实录'):
-    isBrowser()?tr('Browser workers · Rule-based analysis, no model requests','浏览器工作线程 · 规则分析，不调用大模型'):
+    isBrowser()?tr('Browser workers · Rule-based analysis','浏览器工作线程 · 规则分析'):
     (streaming?tr('GPT-5.4 mini · Local model session','GPT-5.4 mini · 本机实时模型会话'):
       tr('GPT-5.4 mini · Local review replay','GPT-5.4 mini · 本机审阅回放'));
   $('source-text').textContent=(feedName?tr('Local snapshots','本地状态流'):'Foundry Optics')+'   /   '+origin;
@@ -357,7 +357,7 @@ function heading(){
   info.replaceChildren();
   const note=mode==='recorded'?tr('Play from the start, or jump to reviews at W04, W08 and W12. Click a node to inspect its last message. English messages are condensed.','从头播放或跳至第 4、8、12 段查看三轮审阅。点击节点查看最近消息，点击证据编号定位到对应时间段。'):
     isBrowser()?tr('The browser starts independent workers as activity appears, then compares their reports. Choose a local status file to follow new snapshots.','浏览器按工位活动创建独立审阅线程，再合并回传结果。也可选择本机只读状态文件持续跟随。'):
-    tr('The local BioAgent service processes anonymous window summaries. The model sees no device identifiers.','本机 BioAgent 服务只审阅匿名的分段统计，模型接收的数据不含设备标识。');
+    tr('The local BioAgent service sends anonymized window summaries to the model for review.','本机 BioAgent 服务将匿名分段统计交给模型审阅。');
   info.append(note);
   if(local&&previousRun&&mode!=='local'){
     info.append(button(tr('Last local review','上次本机实录'),()=>{
